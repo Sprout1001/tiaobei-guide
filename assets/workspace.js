@@ -33,7 +33,7 @@ function createWorkspace(api) {
     level:['层级','国赛','省赛'],cup:['赛事','大挑','小挑','专项赛'],
     track:['类别 / 赛道','哲学社会科学','自然科学','科技发明','科技创新','乡村振兴','社会治理','生态','文化创意','人工智能','揭榜挂帅'],
     kind:['资料类型','深度案例','案例笔记','名单记录'],
-    topic:['学科 / 主题',...themes.map(t=>t[0])],method:['方法线索',...methods],
+    topic:['学科 / 主题',...themes.map(t=>t[0])],research:['方法线索',...methods],
     access:['可用资源','公开资料','校园或社区','企业','实验室'],ability:['起步门槛','新生可试','数据分析','工程实践']
   };
   const selected=id=>$('#'+id).selectedIndex ? $('#'+id).value : '';
@@ -52,7 +52,14 @@ function createWorkspace(api) {
   }
   async function records(all=false) {
     const year=all?'all':state.year,region=all?'':state.province,level=all?'':selected('level');
-    const chunks=catalog.chunks.filter(part=>
+    const ids=new Set();
+    if(!all && criteria.school && catalog.schoolParts){
+      for(const [school,parts] of Object.entries(catalog.schoolParts)){
+        if(norm(school).includes(criteria.school))parts.forEach(i=>ids.add(i));
+      }
+    }
+    const chunks=catalog.chunks.filter((part,i)=>
+      (all||!criteria.school||!catalog.schoolParts||ids.has(i)) &&
       (year==='all'||part.id.startsWith(year+'-')) && (!region||part.regions.includes(region)) &&
       (!level||part.id.includes(level==='国赛'?'national':'regional')));
     try {
@@ -97,10 +104,10 @@ function createWorkspace(api) {
     const special=/专项|揭榜|邀请赛|创新挑战赛/.test(event+' '+it.category);
     if(f.cup && (f.cup==='专项赛'?!special:special||!event.includes(f.cup)))return false;
     if(f.track && !it.category.includes(f.track))return false;
-    if(f.topic||f.method||f.access||f.ability) {
+    if(f.topic||f.research||f.access||f.ability) {
       const t=traits(it);
       if(f.topic&&!tags[themes.findIndex(x=>x[0]===f.topic)].test(t.text))return false;
-      if(f.method&&!t.text.includes(f.method))return false;
+      if(f.research&&!t.text.includes(f.research))return false;
       if(f.access&&t.access!==f.access||f.ability&&t.ability!==f.ability)return false;
     }
     return true;
@@ -147,10 +154,10 @@ function createWorkspace(api) {
     if(state.school)note+='　学校匹配 · '+canonical(state.school);
     $('#coverage').textContent=note;
     $('#compareLink').textContent='案例对比（'+read('compare',[]).length+'）';
-    if(!hits.length && sharedId){sharedId=null;$('#coverage').textContent+=' 未定位该项目，请重新检索。';}
+    if(!hits.length && sharedId&&!state.awardsFailed){sharedId=null;$('#coverage').textContent+=' 未定位该项目，请重新检索。';}
   }
   function openShared(){
-    if(!sharedId)return false;
+    if(!sharedId||state.awardsFailed)return false;
     const target=cases.get(sharedId);
     sharedId=null;
     if(target){openDrawer(target);return true;}
@@ -363,7 +370,7 @@ function createWorkspace(api) {
     const historyList=read('history',[]).map(q=>`<p><a href="?${esc(q)}#search">${esc([...new URLSearchParams(q).values()].join(' · '))}</a></p>`).join('');
     const drafts=read('drafts',[]).map((c,i)=>`<div class="tools">${btn(c.name||c.who||'未命名选题','draft',i)}${btn('删除','deleteDraft',i)}</div>`).join('');
     const n=read('steps',[]).length;
-    $('#mineBody').innerHTML=`<div class="tools"><a href="#card">当前选题卡</a><a href="#compare">案例对比</a><a href="#timeline">备赛计划</a><a href="#community">组队与导师</a></div>`+
+    $('#mineBody').innerHTML=`<div class="tools"><a href="#card">当前选题卡</a><a href="#compare">案例对比</a><a href="#timeline">备赛计划</a><a href="#community">组队与导师</a><a href="#resources">资源中心</a><a href="#insights">数据洞察</a></div>`+
       block('备赛进度 · '+n+'/9',`<progress value="${n}" max="9"></progress><p>最近节点 · ${esc(read('deadline','尚未填写'))}</p><a href="#start">继续参赛指南</a>`)+
       block('保存的选题',drafts||'在选题卡中选择「另存为项目」，可以保存多个版本。')+
       block('我的收藏',list(read('favorites',[]),'removeFavorite'))+
@@ -516,14 +523,18 @@ function createWorkspace(api) {
     if(['browse','post','remove'].includes(act))return community(act);
     if(act==='filter')return search({kind:v==='deep'?'深度案例':'案例笔记'});
     if(act==='school')return search({school:v});
-    if(act==='query')return search({q:v});
+    if(act==='query')return search({...Object.fromEntries(params()),q:v});
     if(act==='template')return copy(forms[v][1].replaceAll('|','\\t'));
     if(act==='step'){
       const done=new Set(read('steps',[]));
       if(done.has(+v))done.delete(+v);else done.add(+v);
       save('steps',[...done]);guide();return;
     }
-    if(act==='share')return copy(sharedUrl(active));
+    if(act==='share'){
+      await copy(sharedUrl(active));
+      b.textContent='已准备分享链接';
+      return;
+    }
     if(act==='image')return poster(active.title,[caption(active),active.category,active.intro||'在挑杯指南中搜索题名，查阅原始来源。']);
     if(act==='favorite'||act==='compare'){
       const k=act==='favorite'?'favorites':'compare';
@@ -637,9 +648,11 @@ function createWorkspace(api) {
       }
     });
     const query=Object.fromEntries(params());
+    if(!query.q&&!query.case&&route()!=='search')$('#scope').textContent=$('#scope').dataset.summary;
     $('#searchBtn').addEventListener('click',()=>{
       if(innerWidth<760)$('#scope').scrollIntoView({block:'start'});
     });
+    if(query.method)query.research=query.method;
     if(query.q||sharedId||route()==='search'&&params().size)search(query);
     else if(query.date)location.hash='timeline';
     showPage();

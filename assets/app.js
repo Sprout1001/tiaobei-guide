@@ -54,13 +54,20 @@
   let requestNumber = 0;
   async function loadAwards() {
     const number = ++requestNumber;
-    const group = [state.year,state.province,$("#level").value].join("|");
+    const group = [state.year,state.province,state.school,$("#level").value].join("|");
     if (window.AWARDS && state.group === group) {
       state.awardsLoading = false;
       searchNow();
       return;
     }
     state.awardsFailed = false;
+    if (!location.search) {
+      state.awardsLoading = false;
+      state.results = [];
+      $("#coverage").textContent = "";
+      renderIdle();
+      return;
+    }
     state.awardsLoading = true;
     renderResults();
     const rows = await desk.records();
