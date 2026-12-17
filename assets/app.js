@@ -51,27 +51,26 @@
   }
 
   /* ---------- data ---------- */
-  function hasSearch() {
-    return state.q || state.school || state.province || state.year !== "all" || state.award !== "all";
-  }
-
-  function loadAwards() {
-    if (window.AWARDS) { searchNow(); return; }
-    if (state.awardsLoading) return;
+  let requestNumber = 0;
+  async function loadAwards() {
+    const number = ++requestNumber;
+    const group = [state.year,state.province,$("#level").value].join("|");
+    if (window.AWARDS && state.group === group) {
+      state.awardsLoading = false;
+      searchNow();
+      return;
+    }
     state.awardsFailed = false;
     state.awardsLoading = true;
     renderResults();
-    var script = document.createElement("script");
-    script.src = "data/awards.js";
-    function complete() {
-      state.awardsLoading = false;
-      state.awardsFailed = !Array.isArray(window.AWARDS);
-      if (state.awardsFailed) script.remove();
-      searchNow();
-    }
-    script.onload = complete;
-    script.onerror = complete;
-    document.head.appendChild(script);
+    const rows = await desk.records();
+    if (number !== requestNumber) return;
+    state.group = group;
+    window.AWARDS = rows;
+    fullPool = null;
+    state.awardsLoading = false;
+    state.awardsFailed = !rows;
+    searchNow();
   }
 
   function projectKey(year, award, school, title, event) {
@@ -149,6 +148,7 @@
       pool.push(item);
       if (key) projects.set(key, item);
     });
+    desk.index(pool);
     if (window.AWARDS) fullPool = pool;
     return pool;
   }
@@ -168,7 +168,7 @@
       if (state.year !== "all" && String(it.year) !== state.year) return false;
       if (state.award !== "all" && it.award !== state.award) return false;
       if (state.province && it.province !== state.province) return false;
-      if (state.school && norm(it.school + " " + (it.raw || "")).indexOf(norm(state.school)) === -1) return false;
+      if (!desk.accept(it)) return false;
       return true;
     });
     var hits = base.filter(function (it) { return match(it, tokens, "all"); });
@@ -184,14 +184,15 @@
       return prizeRank(b.award) - prizeRank(a.award);
     });
     state.results = hits;
+    desk.update(hits);
     state.limit = 20;
     renderResults();
   }
 
   function renderResults() {
     var box = $("#results");
-    if (!hasSearch()) { renderIdle(); return; }
-    if (state.awardsLoading && !window.AWARDS) {
+    if (!location.search && !state.awardsFailed) { renderIdle(); return; }
+    if (state.awardsLoading) {
       box.innerHTML = '<div class="loading"><span class="spinner"></span>正在加载 2022–2026 名单库…</div>';
       $("#scope").textContent = "正在读取往届名单…";
       $("#more").hidden = true;
@@ -202,7 +203,7 @@
     var scope = "命中 " + n + " 条";
     if (state.loose) scope += " · 没有同时包含全部词，以下是任一词命中";
     scope += window.AWARDS
-      ? " · 2022–2026 年 " + numberFormat.format(window.AWARDS.length) + " 条名单记录，另含核验案例与案例笔记。重合记录合并显示。"
+      ? " · 全库 2022–2026 年 " + numberFormat.format(93253) + " 条名单记录，另含核验案例与案例笔记。重合记录合并显示。"
       : " · 名单库加载失败，当前可检索 " + CASES.length + " 项核验案例与 " + NOTES.length + " 条案例笔记。";
     var retry = state.awardsFailed
       ? '<p class="search-retry"><button type="button" class="btn ghost" data-retry>重新加载名单库</button></p>' : "";
@@ -236,6 +237,7 @@
         esc("查看案例：" + it.title) + '"></button></article>';
     }).join("");
     $("#more").hidden = state.limit >= n;
+    if (desk.openShared()) return;
     if (AUTO_OPEN && shown.length) {
       AUTO_OPEN = false;
       openDrawer(shown[0]);
@@ -310,6 +312,7 @@
           (a.projectCode ? ' · 项目编号 ' + esc(a.projectCode) : '') + '</p>' : '') +
         (sourceLinks(it.sources) || '<p>此条暂缺可核对的名单链接。</p>');
     }
+    desk.extend(it,d);
     drawerTrigger = trigger || document.activeElement;
     dialog.showModal();
     document.body.style.overflow = "hidden";
@@ -447,14 +450,16 @@
   /* ---------- events ---------- */
   function bind() {
     var q = $("#q");
+    q.addEventListener("run-search",trigger);
     var deb = null;
     function trigger() {
+      if ($("#search").hidden) return;
       clearTimeout(deb);
       state.q = q.value.trim();
       state.province = $("#province").value;
       state.school = $("#school").value.trim();
-      if (hasSearch()) loadAwards();
-      else renderIdle();
+      desk.searchChanged();
+      loadAwards();
     }
     $("#searchBtn").addEventListener("click", trigger);
     $("#province").addEventListener("change", trigger);
@@ -562,21 +567,15 @@
   }
 
   /* ---------- init ---------- */
+  const desk = createWorkspace({ $, $$, esc, norm, state, toast, openDrawer, buildPool, readCard, renderCard, loadCard, plan, CARD_KEY, FIELDS });
   bind();
+  loadCard();
+  renderCard();
+  desk.start();
   var params = new URLSearchParams(location.search);
-  var query = params.get("q");
-  if (query && query.trim()) {
-    $("#q").value = query;
-    state.q = query.trim();
-    loadAwards();
-  } else {
-    renderIdle();
-  }
   var date = params.get("date");
   if (date) {
     $("#raceDate").value = date;
     if ($("#raceDate").value) plan($("#raceDate").value);
   }
-  loadCard();
-  renderCard();
 })();

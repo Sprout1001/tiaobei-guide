@@ -10,6 +10,8 @@
 <meta property="og:title" content="挑杯指南｜挑战杯入门、选题与获奖案例查询">
 <meta property="og:description" content="查 2022–2026 往届题名与 299 项核验案例，收窄问题，写选题卡，倒排赛程。">
 <meta property="og:type" content="website">
+<link rel="stylesheet" href="assets/workspace.css">
+<meta property="og:image" content="https://sprout1001.github.io/tiaobei-guide/assets/share.png">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -21,25 +23,23 @@
     <span>挑杯指南</span>
   </a>
   <nav class="nav-links" aria-label="页面导航">
-    <a href="#start">新生入门</a>
-    <a href="#search">查撞题</a>
-    <a href="#card">选题卡</a>
-    <a href="#timeline">排赛程</a>
-    <a href="#method">边界</a>
+    <a href="#start">参赛指南</a><a href="#search">案例库</a><a href="#ideas">选题助手</a>
+    <a href="#insights">数据洞察</a><a href="#resources">资源中心</a><a href="#mine">我的项目</a>
   </nav>
-  <span class="nav-note">299 项已核 · 2022–2026</span>
+  <span class="nav-note"><a href="#community">找队友</a></span>
 </header>
 
 <main id="top" tabindex="-1">
 
-  <section class="hero">
+  <section class="hero" id="home">
     <div class="hero-copy">
       <p class="eyebrow">大挑与小挑参赛指南</p>
-      <h1>把「我想参赛」<br><em>收成一周能验证的问题</em></h1>
-      <p class="lede">第一次参赛，先查校内报名。已经有想法，可以查同类作品、写选题卡，再按校赛日期排进度。</p>
+      <h1>第一次参加挑战杯，<br><em>从这里开始。</em></h1>
+      <p class="lede">了解比赛规则，查找历届获奖作品，探索适合自己的选题方向。</p>
       <div class="hero-actions">
-        <a class="btn primary" href="#start">第一次参赛，从这里开始</a>
-        <a class="btn ghost" href="#search">查往届作品</a>
+        <a class="btn primary" href="#start">我是第一次参赛</a>
+        <a class="btn ghost" href="#search">查找获奖案例</a>
+        <a class="btn ghost" href="#ideas">帮我确定选题</a>
       </div>
       <dl class="hero-stats">
         <div><dt>299</dt><dd>项逐条核验</dd></div>
@@ -56,10 +56,10 @@
           <span class="mini-school">清华大学</span>
         </article>
         <article class="mini-card c2">
-          <span class="mini-tag">特等奖 · 2025</span>
-          <h3>智芯慧检</h3>
-          <p>HPV 多分型居家快检微流控芯片</p>
-          <span class="mini-school">华中科技大学</span>
+          <span class="mini-tag">特等奖 · 2023</span>
+          <h3>婴地制宜</h3>
+          <p>城市公共母婴室建设困境与优化路径</p>
+          <span class="mini-school">上海外国语大学</span>
         </article>
         <article class="mini-card c3">
           <span class="mini-tag">三等奖 · 2025</span>
@@ -97,27 +97,9 @@
         <p>第 1 天记下报名入口和最近的截止时间。第 2–3 天做一次观察。第 4–5 天试一个能区分两种解释的小测试。周末把证据和下一步写进选题卡。</p>
       </div>
     </div>
-    <div class="intro-actions">
+    <div id="lessons"></div><div class="intro-actions">
       <a class="btn primary" href="#card">写第一张选题卡</a>
       <a class="btn ghost" href="#timeline">按校赛日期排进度</a>
-    </div>
-  </section>
-
-  <section class="principles" aria-label="选题原则">
-    <div class="principle">
-      <span class="p-num">01</span>
-      <h3>先判断，再展开</h3>
-      <p>第一段就回答“能不能做、该往哪收”，不先复述赛事背景。</p>
-    </div>
-    <div class="principle">
-      <span class="p-num">02</span>
-      <h3>事实、往届、建议分开</h3>
-      <p>可核事实带来源；往届做法标届次与奖级；建议明说是建议。</p>
-    </div>
-    <div class="principle">
-      <span class="p-num">03</span>
-      <h3>每个方向落到本周</h3>
-      <p>没有可执行动作的方向不写；还要说清看见什么会决定转向。</p>
     </div>
   </section>
 
@@ -125,15 +107,16 @@
     <div class="section-head">
       <span class="num">02</span>
       <div>
-        <h2>先看看有没有人做过</h2>
+        <h2>获奖案例库</h2>
         <p>搜对象、场景、方法或赛别。299 项有核验详情。结果会标注赛事和来源，引用前可打开对应名单或报道。</p>
       </div>
     </div>
 
+    <div class="tools"><a href="#campus">高校专区</a><button data-filter="deep">深度案例</button><button data-filter="note">案例笔记</button><a href="#compare" id="compareLink">案例对比</a><a href="#similar">相似选题</a></div>
     <div class="search-panel">
       <div class="search-row">
         <svg class="i-search" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-        <input id="q" name="q" aria-label="检索作品关键词" type="search" placeholder="输入关键词，如：配送员、非遗、养老、声纹" autocomplete="off">
+        <input id="q" list="suggestions" name="q" aria-label="检索作品关键词" type="search" placeholder="输入关键词，如：配送员、非遗、养老、声纹" autocomplete="off">
         <button id="searchBtn" class="btn primary">检索</button>
       </div>
       <div class="filters">
@@ -159,7 +142,7 @@
           <button type="button" class="chip" aria-pressed="false" data-award="铜奖">铜奖</button>
         </div>
         <select id="province" name="province" class="province-select" aria-label="按省级赛事筛选">
-          <option value="">全部赛事层级</option>
+          <option value="">全部赛区</option>
           <option value="上海">上海市赛</option>
           <option value="安徽">安徽省赛</option>
           <option value="北京">北京市赛</option>
@@ -194,9 +177,12 @@
           <option value="云南">云南省赛</option>
           <option value="浙江">浙江省赛</option>
         </select>
-        <input id="school" name="school" aria-label="按学校筛选" class="school-input" type="search" placeholder="按学校筛（可选）" autocomplete="off">
+        <input id="school" list="schools" name="school" aria-label="按学校筛选" class="school-input" type="search" placeholder="按学校筛（可选）" autocomplete="off">
       </div>
-      <p class="scope" id="scope" role="status" data-summary="可查 2022–2026 年 93,253 条名单记录、299 项核验案例和 117 条案例笔记。上海市赛收录 402 条高校公开记录。">可查 2022–2026 年 93,253 条名单记录、299 项核验案例和 117 条案例笔记。上海市赛收录 402 条高校公开记录。</p>
+      <details id="moreFilters"><summary>更多筛选 · 赛事、类别、资源和方法</summary><div id="extra" class="fields"></div></details>
+      <datalist id="schools"></datalist><datalist id="suggestions"></datalist>
+      <div class="tools"><button id="resetSearch">清空筛选</button><button id="shareSearch">复制检索链接</button><a href="#method">收录说明</a></div>
+      <div id="coverage"></div><p class="scope" id="scope" role="status" data-summary="可查 2022–2026 年 93,253 条名单记录、299 项核验案例和 117 条案例笔记。上海市赛收录 402 条高校公开记录。">可查 2022–2026 年 93,253 条名单记录、299 项核验案例和 117 条案例笔记。上海市赛收录 402 条高校公开记录。</p>
       <details class="province-sources">
         <summary>查看各地赛区名单及出处</summary>
         <ul>
@@ -313,12 +299,15 @@
         <div class="form-actions">
           <button type="button" class="btn primary" id="copyCard">复制 Markdown</button>
           <button type="button" class="btn ghost" id="downloadCard">下载 .md</button>
+          <button type="button" class="btn ghost" id="pngCard">保存长图</button>
+          <button type="button" class="btn ghost" id="saveProject">另存为项目</button>
+          <button type="button" class="btn ghost" id="review">评估与答辩</button>
           <button type="reset" class="btn text" id="clearCard">清空</button>
         </div>
-        <p class="form-hint">内容只存在你的浏览器里，不上传。</p>
+        <p class="form-hint">自动保存在本机。可在「我的项目」中主动同步。</p>
       </form>
 
-      <div class="card-preview-wrap">
+      <div class="card-preview-wrap"><div id="feedback" aria-live="polite"></div>
         <article class="topic-card" id="topicPreview">
           <header>
             <span class="tc-kicker">选题卡 · 草稿</span>
@@ -374,7 +363,7 @@
     <div class="section-head">
       <span class="num">05</span>
       <div>
-        <h2>这份工具不做什么</h2>
+        <h2>收录范围与引用说明</h2>
         <p>能力和边界写在一起，免得你用错地方。</p>
       </div>
     </div>
@@ -410,14 +399,22 @@
       </article>
     </div>
   </section>
+<section class="section page" id="ideas"><h2>选题助手</h2><div id="ideasBody"></div></section>
+<section class="section page" id="similar"><h2>相似选题检测</h2><div id="similarBody"></div></section>
+<section class="section page" id="resources"><h2>资源中心</h2><div id="resourcesBody"></div></section>
+<section class="section page" id="insights"><h2>数据洞察</h2><div id="insightsBody"></div></section>
+<section class="section page" id="mine"><h2>我的项目</h2><div id="mineBody"></div></section>
+<section class="section page" id="community"><h2>组队与导师</h2><div id="communityBody"></div></section>
+<section class="section page" id="campus"><h2>高校专区</h2><div id="campusBody"></div></section>
+<section class="section page" id="compare"><h2>案例对比</h2><div id="compareBody"></div></section>
 </main>
 
 <footer class="footer">
   <div>
     <span class="brand-mark small">挑</span>
-    <p>挑杯指南 · 选题工作台</p>
+    <p><a href="#method">收录与引用</a> · <a href="#community">组队与导师</a> · <a href="#timeline">排赛程</a></p>
   </div>
-  <p class="footer-note">资料整理于 2026-11-23 · 仅供选题参考，不构成获奖建议 · 案例与名单版权归原发布方</p>
+  <p class="footer-note">资料整理于 2026-12-01 · 仅供选题参考，不构成获奖建议 · 案例与名单版权归原发布方</p>
 </footer>
 
 <dialog id="drawer" class="drawer" aria-label="案例详情">
@@ -428,6 +425,9 @@
 
 <script src="data/cases.js"></script>
 <script src="data/notes.js"></script>
+<script src="data/catalog.js"></script>
+<script src="assets/content.js"></script>
+<script src="assets/workspace.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
