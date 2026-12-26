@@ -6,24 +6,24 @@
 <title>挑杯指南｜挑战杯入门、选题与获奖案例查询</title>
 <meta name="description" content="面向挑战杯参赛学生的选题工作台：查 2022–2026 往届题名与 299 项核验案例，收窄问题，写选题卡，倒排赛程。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23bf4a2f'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23fff8ec' font-family='serif'%3E%E6%8C%91%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=guide3">
 <meta property="og:title" content="挑杯指南｜挑战杯入门、选题与获奖案例查询">
 <meta property="og:description" content="查 2022–2026 往届题名与 299 项核验案例，收窄问题，写选题卡，倒排赛程。">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="assets/workspace.css?v=20261217b">
-<meta property="og:image" content="https://sprout1001.github.io/tiaobei-guide/assets/share.png">
+<link rel="stylesheet" href="assets/workspace.css?v=guide3">
+<meta property="og:image" content="https://sprout1001.github.io/tiaobei-guide/assets/share.png?v=guide3">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
-<a class="skip-link" href="#top">跳到正文</a>
+<a class="skip-link" href="#home">跳到正文</a>
 
 <header class="nav">
-  <a class="brand" href="#top">
+  <a class="brand" href="#home">
     <span class="brand-mark">挑</span>
     <span>挑杯指南</span>
   </a>
   <nav class="nav-links" aria-label="页面导航">
-    <a href="#start">参赛指南</a><a href="#search">案例库</a><a href="#ideas">选题助手</a>
+    <a href="#home">首页</a><a href="#start">参赛指南</a><a href="#search">案例库</a><a href="#ideas">选题助手</a>
     <a href="#insights">数据洞察</a><a href="#resources">资源中心</a><a href="#mine">我的项目</a>
   </nav>
   <span class="nav-note"><a href="#community">找队友</a></span>
@@ -32,23 +32,28 @@
 <main id="top" tabindex="-1">
 
   <section class="hero" id="home">
-    <div class="hero-copy">
-      <p class="eyebrow">大挑与小挑参赛指南</p>
-      <h1>第一次参加挑战杯，<br><em>从这里开始。</em></h1>
-      <p class="lede">了解比赛规则，查找历届获奖作品，探索适合自己的选题方向。</p>
-      <div class="hero-actions">
-        <a class="btn primary" href="#start">我是第一次参赛</a>
-        <a class="btn ghost" href="#search">查找获奖案例</a>
-        <a class="btn ghost" href="#ideas">帮我确定选题</a>
+    <div class="hero-main">
+      <div class="hero-copy">
+        <p class="eyebrow">挑战杯参赛与选题指南</p>
+        <h1>第一次参加挑战杯，<br><em>从这里开始。</em></h1>
+        <p class="lede">从 93,253 条往届名单和 299 个核验案例中，<br class="desktop">找到适合你的研究方向。</p>
+        <form id="quick" role="search">
+          <span class="symbol" data-icon="search"></span>
+          <input aria-label="快捷检索" placeholder="搜作品、研究方向或学校简称" type="search">
+          <button>搜索</button>
+        </form>
+        <div class="topics">试试搜<a href="?q=人工智能#search">人工智能</a><a href="?q=乡村振兴#search">乡村振兴</a><a href="?q=非遗#search">非遗</a><a href="?q=上外#search">上外</a></div>
       </div>
-      <dl class="hero-stats">
-        <div><dt>299</dt><dd>项逐条核验</dd></div>
-        <div><dt>93,253</dt><dd>条往届名单记录</dd></div>
-      </dl>
+      <div class="hero-art"><img src="assets/campus.webp" alt="" fetchpriority="high"></div>
     </div>
-
-    <div class="hero-art" aria-hidden="true">
-      <div class="board">
+    <div class="launch">
+      <a href="#start"><span data-icon="book"></span><span><b>新生参赛指南</b><small>从报名到答辩，走完九步</small></span></a>
+      <a href="#ideas"><span data-icon="light"></span><span><b>帮我确定选题</b><small>结合专业、兴趣和已有资源</small></span></a>
+      <a href="#timeline"><span data-icon="date"></span><span><b>安排备赛计划</b><small>按校赛日期倒排每周任务</small></span></a>
+    </div>
+    <div class="featured">
+      <header><h2>精选获奖作品</h2><a href="#search">浏览案例库</a></header>
+      <div class="case-list">
         <article class="mini-card c1">
           <span class="mini-tag">特等奖 · 2025</span>
           <h3>空陆联行</h3>
@@ -67,7 +72,7 @@
           <p>智慧养老重塑老年幸福图景</p>
           <span class="mini-school">上海外国语大学</span>
         </article>
-        <div class="tape" aria-hidden="true"></div>
+        
       </div>
     </div>
   </section>
@@ -108,7 +113,7 @@
       <span class="num">02</span>
       <div>
         <h2>获奖案例库</h2>
-        <p>搜对象、场景、方法或赛别。299 项有核验详情。结果会标注赛事和来源，引用前可打开对应名单或报道。</p>
+        <p>检索 2022–2026 年获奖作品，查看原始出处，挑选最多 5 项对比。</p>
       </div>
     </div>
 
@@ -116,7 +121,7 @@
     <div class="search-panel">
       <div class="search-row">
         <svg class="i-search" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-        <input id="q" list="suggestions" name="q" aria-label="检索作品关键词" type="search" placeholder="输入关键词，如：配送员、非遗、养老、声纹" autocomplete="off">
+        <input id="q" list="suggestions" name="q" aria-label="检索作品关键词" type="search" placeholder="搜索作品、研究对象或方法" autocomplete="off">
         <button id="searchBtn" class="btn primary">检索</button>
       </div>
       <div class="filters">
@@ -425,9 +430,9 @@
 
 <script src="data/cases.js"></script>
 <script src="data/notes.js"></script>
-<script src="data/catalog.js?v=20261217b"></script>
-<script src="assets/content.js?v=20261217b"></script>
-<script src="assets/workspace.js?v=20261217b"></script>
-<script src="assets/app.js?v=20261217b"></script>
+<script src="data/catalog.js?v=guide3"></script>
+<script src="assets/content.js?v=guide3"></script>
+<script src="assets/workspace.js?v=guide3"></script>
+<script src="assets/app.js?v=guide3"></script>
 </body>
 </html>

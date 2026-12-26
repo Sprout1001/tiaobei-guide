@@ -67,25 +67,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em
 .nav-links a:hover { color: var(--accent); border-color: var(--accent); }
 .nav-note { font-size: 12px; color: var(--muted); letter-spacing: .04em; white-space: nowrap; }
 
-/* hero */
-.hero {
-  max-width: var(--max); margin: 0 auto; padding: 78px 24px 96px;
-  display: grid; grid-template-columns: 1.24fr .76fr; gap: 36px; align-items: center;
-  min-height: calc(100vh - 72px);
-}
-.eyebrow {
-  margin: 0 0 22px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
-  color: var(--accent); font-weight: 600;
-}
-.hero h1 {
-  margin: 0; font-size: clamp(40px, 4.7vw, 64px); line-height: 1.14; letter-spacing: -.03em;
-}
-.hero h1 em {
-  font-style: normal; color: var(--ink);
-  background: linear-gradient(transparent 64%, rgba(201, 154, 63, .38) 64%);
-}
-.lede { max-width: 30em; margin: 26px 0 0; font-size: 18px; color: var(--ink-2); line-height: 1.85; }
-.hero-actions { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   padding: 12px 22px; border-radius: 999px; border: 1px solid transparent;
@@ -97,54 +78,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em
 .btn.ghost:hover { border-color: var(--ink); background: var(--paper-3); }
 .btn.text { border: 0; background: transparent; color: var(--muted); padding-inline: 8px; }
 .btn.text:hover { color: var(--accent); }
-.hero-stats { display: flex; gap: 40px; margin: 44px 0 0; padding: 0; }
-.hero-stats div { display: flex; flex-direction: column; gap: 2px; }
-.hero-stats dt { font-family: var(--serif); font-size: 30px; line-height: 1; }
-.hero-stats dd { margin: 0; font-size: 12px; color: var(--muted); letter-spacing: .04em; }
-
-/* hero art */
-.hero-art { position: relative; }
-.board {
-  position: relative; width: 100%; max-width: 400px; height: 400px; margin: 0 auto;
-  background: #efe5d1; border: 1px solid #d8c9ae; border-radius: 18px;
-  box-shadow: var(--shadow);
-  transform: rotate(-2deg);
-}
-.board::after {
-  content: ""; position: absolute; inset: 14px; border: 1px dashed rgba(120, 100, 70, .28); border-radius: 12px;
-}
-.tape {
-  position: absolute; top: -14px; left: 50%; width: 120px; height: 30px;
-  background: rgba(255, 252, 242, .68); border: 1px solid rgba(180, 160, 130, .25);
-  transform: translateX(-50%) rotate(2deg); box-shadow: 0 2px 6px rgba(0, 0, 0, .06);
-}
-.mini-card {
-  position: absolute; width: 218px; padding: 15px 15px 13px;
-  background: var(--paper-3); border: 1px solid #e2d6c1; border-radius: 10px;
-  box-shadow: 0 16px 30px -18px rgba(40, 32, 20, .45);
-}
-.mini-card h3 { margin: 8px 0 6px; font-size: 18px; line-height: 1.35; }
-.mini-card p { margin: 0 0 14px; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
-.mini-tag { font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: .04em; }
-.mini-school { font-size: 11px; color: var(--muted); }
-.c1 { top: 20px; left: 20px; transform: rotate(-6deg); }
-.c2 { top: 104px; right: 12px; transform: rotate(3.5deg); z-index: 2; }
-.c3 { bottom: 10px; left: 28px; transform: rotate(-1.5deg); z-index: 3; }
-.art-note { margin: 18px 0 0; text-align: center; font-size: 11px; color: var(--muted); letter-spacing: .08em; }
-
-/* principles */
-.principles {
-  max-width: var(--max); margin: 0 auto; padding: 0 24px 40px;
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
-  border-top: 1px solid var(--line);
-}
-.principle { padding: 28px 28px 8px 0; border-right: 1px solid var(--line-2); }
-.principle:last-child { border-right: 0; padding-right: 0; }
-.principle:not(:first-child) { padding-left: 28px; }
-.p-num { font-family: var(--mono); font-size: 11px; color: var(--gold); letter-spacing: .1em; }
-.principle h3 { margin: 10px 0 6px; font-size: 19px; }
-.principle p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.75; }
-
 /* sections */
 .section { max-width: var(--max); margin: 0 auto; padding: 88px 24px; }
 .section.alt {

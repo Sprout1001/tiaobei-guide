@@ -503,6 +503,7 @@ function createWorkspace(api) {
     if(!$$('main > section').some(s=>s.id===id))id='home';
     $$('main > section').forEach(s=>s.hidden=s.id!==id);
     $$('.nav-links a,.mobile a').forEach(a=>a.classList.toggle('current',a.hash==='#'+id));
+    $('#homeLinks').hidden=id!=='home';
     if(id==='mine')mine();
     if(id==='compare')compare();
     if(id==='insights'||id==='campus')insights(id==='campus'?canonical($('#college').value):'').catch(fail);
@@ -593,6 +594,17 @@ function createWorkspace(api) {
 
 
   function start(){
+    const icons={
+      search:'M19 19l-4-4 M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0',
+      book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+      light:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9z M10 21h4 M12 17v-6l-2-2m2 2 2-2',
+      date:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2 M3 10h18M8 3v4m8-4v4 M9 15l2 2 4-4',
+      home:'M3 10l9-7 9 7v10h-7v-6h-4v6H3z',
+      mine:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0',
+      cases:'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z'
+    };
+    const icon=key=>'<svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true"><path d="'+icons[key]+'"/></svg>';
+    $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
     $('#extra').innerHTML=Object.entries(filters).map(([k,v])=>select(k,v[0],['全部',...v.slice(1)])).join('')+'<small>学科、资源、门槛按题名和简介推断，方法按材料中的用词匹配。</small>';
     $('#extra').addEventListener('change',()=>$('#q').dispatchEvent(new Event('run-search')));
     $('#province').addEventListener('change',()=>{if($('#province').value)$('#level').value='省赛';},true);
@@ -619,15 +631,15 @@ function createWorkspace(api) {
     $('#method').insertAdjacentHTML('beforeend',block('地方赛覆盖 · 2022 至 2025','<p>齐表示主体赛或本地选拔全奖级逐项表已收录，含注明拟授奖的公示。部分表示只有部分奖级或高校材料。河南 2025 正式附件仍缺页。</p>'+Object.entries(catalog.coverage).map(([p,row])=>`<details class="lesson"><summary>${p}</summary>${row.map((v,i)=>`<p>${2022+i} · ${esc(v)}</p>`).join('')}</details>`).join('')));
     guide();resources();configureIdeas();board();
     $('body').insertAdjacentHTML('beforeend','<nav class="mobile" aria-label="快捷入口"><a href="#home">首页</a><a href="#start">指南</a><a href="#search">案例库</a><a href="#ideas">选题</a><a href="#mine">我的</a></nav>');
-    $('.hero-actions').insertAdjacentHTML('afterend','<form id="quick"><input aria-label="快捷检索" placeholder="搜索题名、主题或学校简称"><button>搜索</button></form>');
+    $$('.mobile a').forEach((el,i)=>el.insertAdjacentHTML('afterbegin',icon(['home','book','cases','light','mine'][i])));
     $('#quick').onsubmit=e=>{e.preventDefault();const q=$('#quick input').value.trim();search(schoolAliases[norm(q)]||catalog.schools.includes(q)?{school:canonical(q)}:{q});};
     $('#home').insertAdjacentHTML('afterend','<div id="homeLinks" class="tools"><a href="#campus">高校专区</a><a href="#insights">数据洞察</a><a href="#resources">模板与经验</a><a href="#community">找队友 / 导师</a><a href="#timeline">排赛程</a></div>');
     $$('.mini-card').forEach(card=>{
       const name=card.querySelector('h3').textContent;
-      const a=document.createElement('a');a.href='?q='+encodeURIComponent(name)+'&open=1#search';a.textContent=name;
+      const a=document.createElement('a');a.href='?q='+encodeURIComponent(name.includes('从述说')?'智慧养老重塑':name)+'&open=1#search';a.textContent=name;
       card.querySelector('h3').replaceChildren(a);
     });
-    $('.hero-art').removeAttribute('aria-hidden');
+
     document.addEventListener('click',async e=>{
       const b=e.target.closest('button[data-do],button[data-filter]');
       if(!b)return;
