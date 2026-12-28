@@ -309,3 +309,10 @@ main{padding-bottom:95px}
 #results .empty{padding:18px 12px}
 #results .suggest button{min-height:42px}
 }
+
+#ideasOut .refine{border-block:1px solid #e0dbd1;padding:14px 0;margin:16px 0}
+#ideasOut .refine .tools{gap:6px;margin:8px 0;flex-wrap:wrap}
+#ideasOut .refine button{margin:0;min-height:40px;padding:7px 11px;background:#fff;border:1px solid #dad5cb;border-radius:20px;color:#173752;font-size:14px}
+#ideasOut .refine button:hover,#ideasOut .refine button:focus{border-color:#a63722;color:#a63722}
+#ideasOut .panel,#ideasOut .tools{overflow-wrap:anywhere}
+#ideasOut small{display:block;color:#556377;line-height:1.65}
