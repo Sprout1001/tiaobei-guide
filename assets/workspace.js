@@ -63,7 +63,7 @@ function createWorkspace(api) {
       (year==='all'||part.id.startsWith(year+'-')) && (!region||part.regions.includes(region)) &&
       (!level||part.id.includes(level==='国赛'?'national':'regional')));
     try {
-      await Promise.all([script('data/sources.js'),...chunks.map(part=>script(`data/parts/${part.id}.js?v=${part.hash}`))]);
+      await Promise.all([script('data/sources.js?v=20261228'),...chunks.map(part=>script(`data/parts/${part.id}.js?v=${part.hash}`))]);
       if(chunks.some(part=>!window.parts[part.id]))throw Error('缺少名单');
       return chunks.flatMap(part=>window.parts[part.id]);
     } catch {return null;}

@@ -36,10 +36,10 @@
   }
   function cleanMeta(v) { return v && !/^未找到/.test(String(v)) ? v : ""; }
   function prizeRank(p) {
-    if (/特等|金/.test(p)) return 5;
-    if (/一等|银/.test(p)) return 4;
-    if (/二等|铜/.test(p)) return 3;
-    if (/三等/.test(p)) return 2;
+    if (/星系级|特等|金/.test(p)) return 5;
+    if (/恒星级|一等|银/.test(p)) return 4;
+    if (/行星级|二等|铜/.test(p)) return 3;
+    if (/卫星级|三等/.test(p)) return 2;
     return 1;
   }
   function toast(msg) {
@@ -210,7 +210,7 @@
     var scope = "找到 " + n + " 条";
     if (state.loose) scope += " · 没有作品同时匹配所有关键词，以下结果至少匹配一个词";
     scope += window.AWARDS
-      ? " · 全库 2022–2026 年 " + numberFormat.format(93253) + " 条名单记录，另有深度案例和案例笔记。搜索时会合并识别出的重复记录。"
+      ? " · 全库 2022–2026 年 " + numberFormat.format(95524) + " 条名单记录，另有深度案例和案例笔记。搜索时会合并识别出的重复记录。"
       : " · 名单库加载失败，当前可检索 " + CASES.length + " 个深度案例与 " + NOTES.length + " 条案例笔记。";
     var retry = state.awardsFailed
       ? '<p class="search-retry"><button type="button" class="btn ghost" data-retry>重新加载名单库</button></p>' : "";
