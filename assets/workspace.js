@@ -174,7 +174,7 @@ function createWorkspace(api) {
     u.hash='search';return u.href;
   }
   function list(items,remove=''){
-    return items.map(it=>`<div class="saved"><a href="${esc(sharedUrl(it))}">${esc(it.title)}</a><small>${esc(caption(it))}</small>${remove?btn('移除',remove,it.id):''}</div>`).join('')||'<p>在案例详情里添加作品后，可在这里查看。</p>';
+    return items.map(it=>`<div class="saved"><a href="${esc(sharedUrl(it))}">${esc(it.title)}</a><small>${esc(caption(it))}</small>${remove?btn('移除',remove,it.id):''}</div>`).join('')||'<p>暂无作品。你可以到案例库查看作品详情并收藏。</p>';
   }
   function extend(it,d){
     active=it;
@@ -225,13 +225,13 @@ function createWorkspace(api) {
     return matches.filter(({it})=>{identify(it);if(seen.has(it.id))return false;seen.add(it.id);return true;});
   }
   function relatedLinks(rows){
-    return rows.map(({it,common})=>`<div class="saved"><a href="${esc(sharedUrl(it))}">${esc(it.title)}</a><small>${esc(caption(it))} · 相近线索 ${esc(common.slice(0,5).join(' / '))}</small></div>`).join('')||'<p>库中暂未找到相近题名。可以缩短关键词再试。</p>';
+    return rows.map(({it,common})=>`<div class="saved"><a href="${esc(sharedUrl(it))}">${esc(it.title)}</a><small>${esc(caption(it))} · 相近作品 ${esc(common.slice(0,5).join(' / '))}</small></div>`).join('')||'<p>库中暂未找到相近题名。可以缩短关键词再试。</p>';
   }
   function configureIdeas(){
     const profile=read('profile',{});
     const inputs=[['uni','学校','上海外国语大学'],['grade','年级','大一'],['major','专业','大数据管理与应用'],['interest','研究兴趣','人工智能、国际传播'],['skills','已有技能','Python、英语'],['available','可接触的资源','留学生、校园社团'],['team','团队情况','目前独自准备'],['time','可用时间','三个月']];
-    $('#ideasBody').innerHTML=`<div class="tools"><a href="#similar">检测相似选题</a><a href="#card">写选题卡</a><a href="#timeline">倒排赛程</a></div><p>从你能接触的人和材料开始，推荐三个可以先试的方向。</p><div class="fields">${inputs.map(([k,l,p])=>field(k,l,p,profile[k])).join('')}</div>${btn('推荐三个方向','recommend')}<div id="ideasOut" aria-live="polite"></div>`;
-    $('#similarBody').innerHTML=`<p>在 2022–2026 年收录题名中比较词组和相关主题。结果用于查找线索，收录有缺口，不能判定原创性。</p>${field('ideaTitle','题目或问题','例如：老年人线上就医预约困难')}${btn('查相似作品','check')}<div id="similarOut" aria-live="polite"></div>`;
+    $('#ideasBody').innerHTML=`<div class="tools"><a href="#similar">查找相似选题</a><a href="#card">写选题卡</a><a href="#timeline">倒安排赛程</a></div><p>专业、研究兴趣和可用资源至少填一项。系统会按关键词推荐三个方向，供你试做和比较。</p><div class="fields">${inputs.map(([k,l,p])=>field(k,l,p,profile[k])).join('')}</div>${btn('推荐三个方向','recommend')}<div id="ideasOut" aria-live="polite"></div>`;
+    $('#similarBody').innerHTML=`<p>输入题目或研究问题，查找 2022–2026 年标题中用词或主题相近的作品。结果仅供参考，不能据此判断原创性。</p>${field('ideaTitle','题目或问题','例如：老年人线上就医预约困难')}${btn('查相似作品','check')}<div id="similarOut" aria-live="polite"></div>`;
   }
   let ideas=[];
   async function recommend(){
@@ -253,7 +253,7 @@ function createWorkspace(api) {
       const x=ideas[i];
       const refs=nearest(t[5]+' '+t[3],items,2);
       x.precedent=refs.map(({it})=>it.title).join(' / ');
-      return block(x.name,`<p>${esc(why.length?'匹配你的输入 · '+why.join('、'):'跨方向探索')}。建议从${t[2]}入手，${t[0]==='环境与工程'?'先做对照测试，考虑科技发明制作。':'先做小样本调研，考虑哲学社会科学类。'}</p><p>本周试做 · ${t[4]}。先确认接触许可，避免把个别反馈推及全部人群。</p>${relatedLinks(refs)}${btn('用这个方向建卡','use',i)}`);
+      return block(x.name,`<p>${esc(why.length?'匹配你的输入 · '+why.join('、'):'其他可尝试的方向')}。研究对象可选${t[2]}。${t[0]==='环境与工程'?'先做对照测试。若能做出原型，可查阅科技发明制作类要求。':'先做一次小规模调查或测试，再根据成果形式选择参赛类别。'}</p><p>本周试做 · ${t[4]}。涉及访谈或观察时，请先征得参与者同意。少数人的反馈不能代表整个群体。</p>${relatedLinks(refs)}${btn('填入选题卡','use',i)}`);
     }).join('');
   }
   function fillCard(values){
@@ -265,10 +265,10 @@ function createWorkspace(api) {
     const checks=[['who','明确对象和场景'],['task','补充可观察的任务'],['evidence','写下能取得的原始证据'],['precedent','加入一项往届参考'],['difference','说明与前作不同的变量'],['step','拆出一周内可交付的成果'],['signal','写出继续或转向的判断条件']];
     const missing=checks.filter(([k])=>card[k].length<4);
     const topic=traits({title:card.name,intro:card.task}).topic;
-    $('#feedback').innerHTML=block('立项自查 · '+(7-missing.length)+'/7 项已描述',`<p>${esc(missing.map(x=>x[1]).join('、')||'材料已填全，请向队友展示一份真实证据。')}</p>
-      <p>模拟评委追问</p><ol><li>为什么选择${esc(card.who||'这个群体')}？谁会被样本遗漏？</li><li>${esc(card.evidence||'你的材料')}能排除哪一种其他解释？</li><li>与${esc((card.precedent||'已有作品').slice(0,40))}相比，怎样用同一指标验证差异？</li></ol>
-      ${field('answer','试答其中一题','用证据和局限组织回答')}${btn('分析回答','answer')}<div id="answerOut"></div>
-      <p>${esc(topic?.[4]||'将一个关键判断改写成可证伪的假设。')}</p>${btn('对照相近案例','checkCard')}${btn('智能模拟评审','ai')}<div id="aiOut"></div>`);
+    $('#feedback').innerHTML=block('立项自查 · '+(7-missing.length)+'/7 项已填写',`<p>${esc(missing.map(x=>x[1]).join('、')||'七项均达到填写长度，请继续核对原始证据和引用来源。')}</p>
+      <p>自查只统计填写了至少 4 个字符的栏目，不评价研究质量。</p><p>模拟评委追问</p><ol><li>为什么选择${esc(card.who||'这个群体')}？哪些人可能没有被纳入样本？</li><li>${esc(card.evidence||'你的材料')}能排除哪一种其他解释？</li><li>与${esc((card.precedent||'已有作品').slice(0,40))}相比，怎样用同一指标验证差异？</li></ol>
+      ${field('answer','试答其中一题','用证据和局限组织回答')}${btn('检查回答要点','answer')}<div id="answerOut"></div>
+      <p>${esc(topic?.[4]||'什么结果会让你改变原来的判断？')}</p>${btn('对照相近案例','checkCard')}${btn('生成模拟追问','ai')}<div id="aiOut"></div>`);
     $('#feedback').scrollIntoView({block:'center'});
   }
   async function predict(text){
@@ -295,7 +295,7 @@ function createWorkspace(api) {
       '如何核实素材权属，并区分一次性传播和持续消费？',
       '如何设定减排基线？请说明边界、单位及全周期新增消耗。'
     ];
-    return block('本地模型试评 · '+labels[best],'<p>'+questions[best]+'</p><small>由 '+count(n)+' 个带类别的历史题名训练，仅用于选择模拟追问。实际申报类别以当届通知为准。</small>');
+    return block('按题目匹配的追问 · '+labels[best],'<p>'+questions[best]+'</p><small>模型使用 '+count(n)+' 个已标注类别的往届作品标题训练，仅用于选择模拟追问。实际申报类别以当届通知为准。</small>');
   }
   async function aiReview(){
     const out=$('#aiOut');
@@ -311,7 +311,7 @@ function createWorkspace(api) {
       const reply=await session.prompt('用中文模拟大学生创新竞赛评审。仅依据以下学生自述，指出两处证据缺口和一个追问，限200字，不预测奖项。'+JSON.stringify(c));
       out.insertAdjacentHTML('afterbegin','<p>本机 AI 试评 · '+esc(reply)+'</p>');
     }catch{
-      out.insertAdjacentHTML('afterbegin','<p>本次采用本地分类模型和相近案例。对照下列作品，解释样本、指标与证据的差异。</p>');
+      out.insertAdjacentHTML('afterbegin','<p>当前浏览器未启用本机 AI。以下追问按题目类别匹配，可结合相近作品练习作答。</p>');
     }finally{session?.destroy();}
   }
 
@@ -329,15 +329,15 @@ function createWorkspace(api) {
     const q=school?'智能':$('#trend').value.trim()||'智能';
     const trend=[2022,2023,2024,2025,2026].map(y=>[String(y),subset.filter(x=>x.year===y&&x.title.includes(q)).length]);
     const hot=themes.map(([name],i)=>[name,subset.filter(x=>tags[i].test(x.title)).length]).sort((a,b)=>b[1]-a[1]);
-    const sub=school?`<p>${esc(school)} · ${btn('查看本校获奖作品','school',school)}</p>`:'';
-    el.innerHTML=sub+`<p>样本共 ${count(subset.length)} 条原始名单。年份按库内归档，主题按题名匹配，可重叠。各地收录程度有差异，数量不代表获奖率。</p><div class="grid2">${chart('年份分布',groupBy(subset,x=>x.year).sort())}${chart('奖级分布',groupBy(subset,x=>x.award).slice(0,12))}${chart('题名主题',hot)}${chart('「'+q+'」历年题名数',trend)}</div>`;
+    const sub=school?`<p>${esc(school)} · ${btn('查看该校作品','school',school)}</p>`:'';
+    el.innerHTML=sub+`<p>当前范围内共有 ${count(subset.length)} 条名单记录，同一作品可能有多条记录。年份按收录时的归档统计，一件作品可匹配多个主题。各地资料完整度不同，不能据此比较获奖率。</p><div class="grid2">${chart('年份分布',groupBy(subset,x=>x.year).sort())}${chart('奖级分布',groupBy(subset,x=>x.award).slice(0,12))}${chart('题名主题',hot)}${chart('「'+q+'」历年标题匹配数',trend)}</div>`;
     if(school){
       const t=themes.find(t=>t[0]===hot.find(x=>x[1])?.[0]);
-      el.innerHTML+=block('代表作品与选题练习',`<p>${esc(t?.[4]||'从本校公开调研案例中选择一种可复现的方法。')}</p>${list(subset.sort((a,b)=>Number(/特等|金奖/.test(b.award))-Number(/特等|金奖/.test(a.award))).slice(0,5).map(snapshot))}`);
+      el.innerHTML+=block('收录作品与选题练习',`<p>${esc(t?.[4]||'从本校公开调研案例中选择一种可复现的方法。')}</p>${list(subset.sort((a,b)=>Number(/特等|金奖/.test(b.award))-Number(/特等|金奖/.test(a.award))).slice(0,5).map(snapshot))}`);
       if(school==='上海外国语大学')el.innerHTML+=block('上外参赛入口','<a href="#start">第二十届校赛预通知与附件</a> · '+link('学校通知公告','https://infadm.shisu.edu.cn/_s107/6353/list2.psp')+' · '+link('婴地制宜团队复盘','https://sirpa.shisu.edu.cn/b0/61/c4505a176225/page.htm')+'<p>可从校园双语导览、国际学生公共服务等场景起步，先比较不同语言版本的信息差异。</p>');
-      el.innerHTML+=link('查找本校历届校赛通知','https://www.bing.com/search?q='+encodeURIComponent(school+' 挑战杯 校赛 报名 校团委 site:edu.cn'));
+      el.innerHTML+=link('搜索该校历届校赛通知','https://www.bing.com/search?q='+encodeURIComponent(school+' 挑战杯 校赛 报名 校团委 site:edu.cn'));
     }else{
-      el.innerHTML+=block('各奖级常见主题',groupBy(subset,x=>x.award).slice(0,8).map(([award])=>{
+      el.innerHTML+=block('各奖项下的常见主题',groupBy(subset,x=>x.award).slice(0,8).map(([award])=>{
         const sample=subset.filter(x=>x.award===award);
         const top=tags.map((re,i)=>[themes[i][0],sample.filter(x=>re.test(x.title)).length]).sort((a,b)=>b[1]-a[1]).slice(0,3);
         return '<p>'+esc(award)+' · '+top.map(t=>t.join(' ')).join(' / ')+'</p>';
@@ -350,14 +350,14 @@ function createWorkspace(api) {
     $('#lessons').innerHTML=block('大挑、小挑与专项赛','<p>大挑主体赛可从社会调查、自然科学论文、科技发明制作入手。团队人数和作品完成时间请查本校当届通知。按上外 2027 年校赛预通知，集体作品含负责人原则上不超过 8 人。</p><p>小挑围绕创业计划展开。先找真实用户试用，记录成本、反馈和交付凭据。查询历届案例时，2024 年按金、银、铜奖筛选，2026 年按特等奖和一至三等奖筛选。</p><p>专项赛先看具体榜题、交付物、知识产权和验收指标，单独记录报名日期。</p>')+'<h2>九步备赛路线</h2><p>勾选后可在「我的项目」继续。</p>'+guideSteps.map(([name,body,task,q],i)=>`<details class="lesson"><summary>${i+1}. ${name} ${done.includes(i)?' · 已完成':''}</summary><p>${body}</p><p>本步任务：${task}</p><div class="tools">${btn('查相关案例','query',q)}<a download href="templates/${templateByStep[i]}.${forms[templateByStep[i]][1].includes('|')?'xlsx':'docx'}">${forms[templateByStep[i]][0]}</a>${btn(done.includes(i)?'重新打开':'完成这一步','step',i)}</div></details>`).join('')+block('看当届通知',link('全国赛事官网','https://www.tiaozhanbei.net/')+' · '+link('2025 大挑组委会通知','https://2025.tiaozhanbei.net/d49/article/676/')+' · '+link('2026 小挑通知','https://gaoxiao.tiaozhanbei.net/d1204/article/49690/')+' · '+link('2027 大挑承办高校','https://www.ecnu.edu.cn/info/1094/73626.htm'));
   }
   function resources(){
-    $('#resourcesBody').innerHTML=block('获奖者怎么做',link('上外 · 108 处公共场所的调研','https://sirpa.shisu.edu.cn/b0/61/c4505a176225/page.htm')+'<p>观察设施、记录使用路径，再用问卷与访谈解释问题。</p>'+link('冻极鲜 · 团队专访','https://jdx.gdipu.edu.cn/info/1085/4462.htm')+'<p>从水果保鲜问题起步，首单却来自海鲜企业。试着分别访谈需求提出者和实际付费人。</p><a href="#start">查看官方文件与备赛路线</a>')+'<h3>18 份可编辑模板</h3><div class="grid2">'+forms.map(([name,body],i)=>{
+    $('#resourcesBody').innerHTML=block('获奖者怎么做',link('上外团队如何调研 108 处公共场所','https://sirpa.shisu.edu.cn/b0/61/c4505a176225/page.htm')+'<p>观察设施、记录使用路径，再用问卷与访谈解释问题。</p>'+link('冻极鲜 · 团队专访','https://jdx.gdipu.edu.cn/info/1085/4462.htm')+'<p>从水果保鲜问题起步，首单却来自海鲜企业。试着分别访谈需求提出者和实际付费人。</p><a href="#start">查看赛事通知与备赛路线</a>')+'<h3>18 份可编辑模板</h3><div class="grid2">'+forms.map(([name,body],i)=>{
       const excel=body.includes('|');
       return `<details class="lesson"><summary>${name}</summary><p>${esc(body).replaceAll('|',' · ')}</p><div class="tools">${btn('复制内容','template',i)}<a download href="templates/${i}.${excel?'xlsx':'docx'}">下载 ${excel?'Excel':'Word'}</a></div></details>`;
     }).join('')+'</div>';
   }
   function compare(){
     const selected=read('compare',[]);
-    $('#compareBody').innerHTML='<p>最多同时对比五项。方法为材料中的文字线索，资源和门槛为试做建议。</p><div class="tools"><a href="#search">继续挑选</a><a href="#card">记录差异</a></div><div class="compareGrid">'+selected.map(it=>block(it.title,`<p>${esc(caption(it))}</p><p>${esc(it.category)}</p><p>${esc(it.intro||'仅有题名，可打开原始材料核实。')}</p><p>方法 · ${esc(it.method||'待核实')}</p><p>资源 · ${esc(it.access)}<br>门槛 · ${esc(it.ability)}</p><p>延伸练习 · ${esc(themes.find(t=>t[0]===it.topic)?.[4]||'比较不同对象的测量结果。')}</p><a href="${esc(sharedUrl(it))}">查看原件与详情</a> ${btn('移除','removeCompare',it.id)}`)).join('')+'</div>'+(selected.length?'':'打开一件作品，选择「加入对比」。');
+    $('#compareBody').innerHTML='<p>最多同时对比 5 项。研究方法根据材料中的用词提取，所需资源和起步难度为本站建议。</p><div class="tools"><a href="#search">继续挑选</a><a href="#card">记录差异</a></div><div class="compareGrid">'+selected.map(it=>block(it.title,`<p>${esc(caption(it))}</p><p>${esc(it.category)}</p><p>${esc(it.intro||'暂无简介，请查看原始材料。')}</p><p>方法 · ${esc(it.method||'待核实')}</p><p>资源 · ${esc(it.access)}<br>门槛 · ${esc(it.ability)}</p><p>延伸练习 · ${esc(themes.find(t=>t[0]===it.topic)?.[4]||'比较不同对象的测量结果。')}</p><a href="${esc(sharedUrl(it))}">查看原件与详情</a> ${btn('移除','removeCompare',it.id)}`)).join('')+'</div>'+(selected.length?'':'打开一件作品，选择「加入对比」。');
   }
   function saveDraft(){
     const c=readCard();
@@ -371,7 +371,7 @@ function createWorkspace(api) {
     const drafts=read('drafts',[]).map((c,i)=>`<div class="tools">${btn(c.name||c.who||'未命名选题','draft',i)}${btn('删除','deleteDraft',i)}</div>`).join('');
     const n=read('steps',[]).length;
     $('#mineBody').innerHTML=`<div class="tools"><a href="#card">当前选题卡</a><a href="#compare">案例对比</a><a href="#timeline">备赛计划</a><a href="#resources">资源中心</a><a href="#insights">数据洞察</a></div>`+
-      block('备赛进度 · '+n+'/9',`<progress value="${n}" max="9"></progress><p>最近节点 · ${esc(read('deadline','尚未填写'))}</p><a href="#start">继续参赛指南</a>`)+
+      block('备赛进度 · '+n+'/9',`<progress value="${n}" max="9"></progress><p>校赛日期 · ${esc(read('deadline','尚未填写'))}</p><a href="#start">继续查看备赛步骤</a>`)+
       block('保存的选题',drafts||'在选题卡中选择「另存为项目」，可以保存多个版本。')+
       block('我的收藏',list(read('favorites',[]),'removeFavorite'))+
       block('最近检索',historyList+btn('清除历史','clearHistory'))+accountPanel();
@@ -412,11 +412,11 @@ function createWorkspace(api) {
   async function request(action,fields={}){
     const res=await fetch(service,{method:'POST',body:JSON.stringify({action,...fields}),credentials:'omit',signal:AbortSignal.timeout(15000)});
     if(res.status===409)throw Error('另一台设备已有更新，请先取回云端版本。');
-    if(!res.ok)throw Error('协作服务暂不可用，请稍后再试。');
+    if(!res.ok)throw Error('同步服务暂不可用，请稍后再试。');
     return res.json();
   }
   function accountPanel(){
-    return block('同步账户',`<p>生成一串私人登录码，在另一台设备输入同一串码即可取回项目。请自行保管，丢失无法找回。选题、收藏、历史和备赛进度在本机加密后手动同步。</p><label>私人登录码<input id="secret" type="password" autocomplete="off" maxlength="64" value="${esc(sessionStorage.getItem('cupKey')||'')}"></label><div class="tools">${btn('生成新账户','create')}${btn('复制登录码','copyKey')}${btn('上传本机进度','push')}${btn('登录并取回','pull')}${btn('退出账户','logout')}</div><p id="accountStatus" role="status"></p>`);
+    return block('同步账户',`<p>首次使用请生成账户，妥善保存登录码，再点击「上传本机进度」。换设备后，输入同一登录码并点击「登录并取回」。同步需手动操作，数据在本机加密后上传。请勿分享登录码，遗失后无法找回。</p><label>私人登录码<input id="secret" type="password" autocomplete="off" maxlength="64" value="${esc(sessionStorage.getItem('cupKey')||'')}"></label><div class="tools">${btn('生成新账户','create')}${btn('复制登录码','copyKey')}${btn('上传本机进度','push')}${btn('登录并取回','pull')}${btn('退出账户','logout')}</div><p id="accountStatus" role="status"></p>`);
   }
   async function account(action){
     const input=$('#secret');
@@ -449,7 +449,7 @@ function createWorkspace(api) {
         save(revKey,result.revision);
       }else{
         const result=await request('pull',{key});
-        if(!result.payload)throw Error('这个账户还没有云端备份，请核对登录码。');
+        if(!result.payload)throw Error('未找到云端备份。请核对登录码，并确认已在原设备上传进度。');
         const iv=Uint8Array.from(result.payload.slice(0,24).match(/../g),v=>parseInt(v,16));
         const decrypted=await crypto.subtle.decrypt({name:'AES-GCM',iv},cipher,Uint8Array.from(atob(result.payload.slice(24)),c=>c.charCodeAt(0)));
         const data=JSON.parse(new TextDecoder().decode(decrypted));
@@ -485,7 +485,7 @@ function createWorkspace(api) {
     window.scrollTo({top:0,behavior:'instant'});
   }
   function fail(e){
-    const note=/fetch|timeout|network|JSON/i.test(e.message)?'当前网络无法连接协作服务，请稍后重试。':e.message;
+    const note=/fetch|timeout|network|JSON/i.test(e.message)?'当前网络无法连接同步服务，请稍后重试。':e.message;
     toast(note);
   }
   async function action(b){
@@ -574,7 +574,7 @@ function createWorkspace(api) {
     };
     const icon=key=>'<svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true"><path d="'+icons[key]+'"/></svg>';
     $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
-    $('#extra').innerHTML=Object.entries(filters).map(([k,v])=>select(k,v[0],['全部',...v.slice(1)])).join('')+'<small>学科、资源、门槛按题名和简介推断，方法按材料中的用词匹配。</small>';
+    $('#extra').innerHTML=Object.entries(filters).map(([k,v])=>select(k,v[0],['全部',...v.slice(1)])).join('')+'<small>学科、所需资源和起步难度根据标题和简介推测。研究方法按关键词匹配，请以原文为准。</small>';
     $('#extra').addEventListener('change',()=>$('#q').dispatchEvent(new Event('run-search')));
     $('#province').addEventListener('change',()=>{if($('#province').value)$('#level').value='省赛';},true);
     $('#level').addEventListener('change',()=>{if(selected('level')==='国赛')$('#province').value='';});
@@ -593,16 +593,16 @@ function createWorkspace(api) {
     $('#pngCard').onclick=()=>poster(readCard().name||'我的选题卡',$$('#topicPreview dl div').map(row=>row.innerText.replaceAll('\n',' · ')));
     $('#planBtn').addEventListener('click',()=>save('deadline',$('#raceDate').value));
     if(read('deadline','')){$('#raceDate').value=read('deadline','');plan($('#raceDate').value);}
-    $('#card').insertAdjacentHTML('afterbegin','<div class="tools"><a href="#ideas">选题推荐</a><a href="#similar">检测相似选题</a><a href="#mine">我的项目</a></div>');
+    $('#card').insertAdjacentHTML('afterbegin','<div class="tools"><a href="#ideas">选题推荐</a><a href="#similar">查找相似选题</a><a href="#mine">我的项目</a></div>');
     $('#insightsBody').innerHTML=`<div class="fields">${field('trend','趋势关键词','如：人工智能','人工智能')}<label>统计范围<select id="zone"><option value="">全部赛事</option>${$('#province').innerHTML.replace(/<option value="">[^<]+<\/option>/,'')}</select></label></div>${btn('更新统计','charts')} <a href="#method">收录与来源</a><div id="charts"></div>`;
     $('#campusBody').innerHTML=field('college','选择高校或输入简称','上外','上海外国语大学')+btn('查看学校','campus')+'<div id="campusOut"></div>';
     $('#college').setAttribute('list','schools');
-    $('#method').insertAdjacentHTML('beforeend',block('地方赛覆盖 · 2022 至 2025','<p>齐表示主体赛或本地选拔全奖级逐项表已收录，含注明拟授奖的公示。部分表示只有部分奖级或高校材料。河南 2025 正式附件仍缺页。</p>'+Object.entries(catalog.coverage).map(([p,row])=>`<details class="lesson"><summary>${p}</summary>${row.map((v,i)=>`<p>${2022+i} · ${esc(v)}</p>`).join('')}</details>`).join('')));
+    $('#method').insertAdjacentHTML('beforeend',block('地方赛名单收录情况 · 2022–2025 年','<p>“齐”表示已收录主体赛或本地选拔各奖项的逐项名单，其中可能包含拟授奖公示。“部分”表示仅收录部分奖项或个别高校的材料。本站尚未收齐河南 2025 年正式授奖附件。</p>'+Object.entries(catalog.coverage).map(([p,row])=>`<details class="lesson"><summary>${p}</summary>${row.map((v,i)=>`<p>${2022+i} · ${esc(v)}</p>`).join('')}</details>`).join('')));
     guide();resources();configureIdeas();
     $('body').insertAdjacentHTML('beforeend','<nav class="mobile" aria-label="快捷入口"><a href="#home">首页</a><a href="#start">指南</a><a href="#search">案例库</a><a href="#ideas">选题</a><a href="#mine">我的</a></nav>');
     $$('.mobile a').forEach((el,i)=>el.insertAdjacentHTML('afterbegin',icon(['home','book','cases','light','mine'][i])));
     $('#quick').onsubmit=e=>{e.preventDefault();const q=$('#quick input').value.trim();search(schoolAliases[norm(q)]||catalog.schools.includes(q)?{school:canonical(q)}:{q});};
-    $('#home').insertAdjacentHTML('afterend','<div id="homeLinks" class="tools"><a href="#campus">高校专区</a><a href="#insights">数据洞察</a><a href="#resources">模板与经验</a><a href="#timeline">排赛程</a></div>');
+    $('#home').insertAdjacentHTML('afterend','<div id="homeLinks" class="tools"><a href="#campus">高校专区</a><a href="#insights">数据洞察</a><a href="#resources">模板与经验</a><a href="#timeline">安排赛程</a></div>');
     $$('.mini-card').forEach(card=>{
       const name=card.querySelector('h3').textContent;
       const a=document.createElement('a');a.href='?q='+encodeURIComponent(name.includes('从述说')?'智慧养老重塑':name)+'&open=1#search';a.textContent=name;

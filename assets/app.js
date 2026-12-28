@@ -207,17 +207,17 @@
     }
     var n = state.results.length;
     var shown = state.results.slice(0, state.limit);
-    var scope = "命中 " + n + " 条";
-    if (state.loose) scope += " · 没有同时包含全部词，以下是任一词命中";
+    var scope = "找到 " + n + " 条";
+    if (state.loose) scope += " · 没有作品同时匹配所有关键词，以下结果至少匹配一个词";
     scope += window.AWARDS
-      ? " · 全库 2022–2026 年 " + numberFormat.format(93253) + " 条名单记录，另含核验案例与案例笔记。重合记录合并显示。"
-      : " · 名单库加载失败，当前可检索 " + CASES.length + " 项核验案例与 " + NOTES.length + " 条案例笔记。";
+      ? " · 全库 2022–2026 年 " + numberFormat.format(93253) + " 条名单记录，另有深度案例和案例笔记。搜索时会合并识别出的重复记录。"
+      : " · 名单库加载失败，当前可检索 " + CASES.length + " 个深度案例与 " + NOTES.length + " 条案例笔记。";
     var retry = state.awardsFailed
       ? '<p class="search-retry"><button type="button" class="btn ghost" data-retry>重新加载名单库</button></p>' : "";
     $("#scope").textContent = scope;
 
     if (!n) {
-      box.innerHTML = retry + '<div class="empty"><b>没有找到</b>换个对象或场景词试试。本地未命中不等于全国没人做过。' +
+      box.innerHTML = retry + '<div class="empty"><b>没有找到</b>试试减少筛选条件，或换用研究对象、场景等关键词。本站收录范围有限。' +
         '<div class="suggest">' + ["配送员", "非遗", "养老", "声纹", "自闭症", "盐碱地"].map(function (s) {
           return '<button type="button" data-suggest="' + s + '">' + s + "</button>";
         }).join("") + "</div></div>";
@@ -231,13 +231,13 @@
         ? truncate(it.intro || "（本篇无简介）", 92)
         : it.type === "note"
           ? truncate(it.intro || "（本篇无摘要）", 92)
-          : "名单记录 · 点击查看原始来源和奖项口径。";
+          : "查看名单出处和奖项信息。";
       var firstSource = it.sources[0];
       var status = firstSource && it.sources.every(function (s) { return s.status === firstSource.status; }) ? firstSource.status : "";
       return '<article class="result ' + (it.type === "case" ? "detail" : it.type === "note" ? "note" : "") + '">' +
         '<div class="badge"><b>' + esc(it.award) + "</b><span>" + it.year + "</span></div>" +
         "<div><h3>" + highlight(it.title, tokens) + "</h3>" +
-        '<div class="meta">' + esc([it.school || (it.data.schoolOmitted ? "公示未列学校" : ""), cleanMeta(it.category), status].filter(Boolean).join(" · ")) + "</div>" +
+        '<div class="meta">' + esc([it.school || (it.data.schoolOmitted ? "暂无学校信息" : ""), cleanMeta(it.category), status].filter(Boolean).join(" · ")) + "</div>" +
         '<p class="snippet">' + highlight(snippet, tokens) + "</p></div>" +
         '<span class="arrow" aria-hidden="true">→</span>' +
         '<button class="result-open" type="button" data-idx="' + i + '" aria-haspopup="dialog" aria-label="' +
@@ -306,7 +306,7 @@
       var a = it.data;
       d.innerHTML = '<div class="d-kicker">' + a.y + " · " + esc(a.p) + " · 名单记录</div>" +
         "<h2>" + esc(it.title) + "</h2>" +
-        '<div class="d-meta"><span>' + esc(a.s || (a.schoolOmitted ? "公示未列学校" : "")) + "</span>" + (a.e ? "<span>" + esc(a.e) + "</span>" : "") +
+        '<div class="d-meta"><span>' + esc(a.s || (a.schoolOmitted ? "暂无学校信息" : "")) + "</span>" + (a.e ? "<span>" + esc(a.e) + "</span>" : "") +
         (a.r ? "<span>" + esc(a.r) + "</span>" : "") +
         (a.track ? "<span>" + esc(a.track) + "</span>" : "") +
         (a.group ? "<span>" + esc(a.group) + "</span>" : "") +
@@ -358,7 +358,7 @@
       var el = $("#pv-" + f);
       if (el) el.textContent = o[f] || "—";
     });
-    $("#pv-name").textContent = o.name || "还没起名";
+    $("#pv-name").textContent = o.name || "未命名选题";
     try { localStorage.setItem(CARD_KEY, JSON.stringify(o)); } catch (e) {}
   }
   function loadCard() {
@@ -375,7 +375,7 @@
     var map = [["who", "对象"], ["task", "任务"], ["evidence", "证据"], ["precedent", "相近案例"],
       ["difference", "关键差异"], ["step", "本周第一步"], ["signal", "继续条件"]];
     map.forEach(function (m) { lines.push("- **" + m[1] + "**：" + (o[m[0]] || "—")); });
-    lines.push("", "> 由挑杯指南选题卡生成，不构成获奖建议。");
+    lines.push("", "> 由挑杯指南选题卡生成，不预测获奖结果。");
     return lines.join("\n");
   }
 
@@ -393,46 +393,46 @@
       return;
     }
     if (days < 0) {
-      out.innerHTML = '<div class="warn">这个日期已经过去了。换一个本校下一届校赛日期，或按往年时间估一个。</div>';
+      out.innerHTML = '<div class="warn">该日期已过，请选择今天或之后的日期。</div>';
       return;
     }
     if (days < 7) {
       out.innerHTML = '<div class="plan-head"><strong>' + days + '</strong><span>天 · 距 ' + esc(dateStr) + ' 校赛</span></div>' +
-        '<div class="warn">赛前清单：按通知时长计时演练，准备 3 个追问，核对材料提交时间和回执。</div>';
+        '<div class="warn">赛前清单：按通知规定的时长演练，准备回答 3 个可能被问到的问题，核对材料提交时间和回执。</div>';
       return;
     }
     var sets, weights;
     if (weeks >= 24) {
       weights = [8, 8, 6, weeks - 22];
       sets = [
-        ["验证问题真的存在", ["选一个对象，做 10 次观察或访谈", "记录最近一次发生的时间、地点、卡点", "确认不是“你觉得重要”"]],
-        ["收窄到一个可测指标", ["砍掉一半方向，只留一个对象", "把“变好”换成一个能数的指标", "找 3 个反例，看问题是否成立"]],
-        ["补齐证据链", ["对照一组未干预样本", "整理原始记录与来源", "写清与最近似作品的差异"]],
-        ["收口与演练", ["按校赛模板收文本", "准备 5 个评委可能追问的问题", "核对材料清单与截止时间"]]
+        ["确认问题是否反复出现", ["围绕一类对象开展初步观察或访谈", "记下问题发生的时间、地点和具体困难", "请当事人说明问题造成了什么影响"]],
+        ["确定衡量效果的指标", ["选定一类研究对象", "用耗时、错误次数等指标衡量改善程度", "找 3 个反例，看问题是否成立"]],
+        ["核对研究证据", ["选择合适的对照组或参照材料", "整理原始记录与来源", "写清与最近似作品的差异"]],
+        ["定稿与答辩演练", ["按校赛模板整理全文", "准备 5 个评委可能追问的问题", "核对材料清单与截止时间"]]
       ];
     } else if (weeks >= 12) {
       weights = [3, 4, 3, 2];
       sets = [
-        ["锁定问题", ["从 2–3 个方向中只留一个", "找到能给你材料的人", "确认本周能拿到第一批证据"]],
-        ["拿证据", ["完成 10–20 个样本", "做一次对照或复现", "记录失败与反例"]],
+        ["确定研究问题", ["从 2–3 个方向中只留一个", "找到能给你材料的人", "确认本周能拿到第一批证据"]],
+        ["收集证据", ["先试做一轮小样本调查或测试", "做一次对照或复现", "记录失败与反例"]],
         ["成稿", ["按“问题—做法—证据—差异”写", "每个数字回查来源", "删掉没有证据的形容词"]],
-        ["演练", ["限时讲 5 分钟", "准备数据页与一页图", "按评委问题清单自查"]]
+        ["演练", ["按校赛规定的时长试讲", "用一张图展示关键数据", "按评委问题清单自查"]]
       ];
     } else if (weeks >= 4) {
       weights = [1, 3, 2, 2];
       sets = [
-        ["做减法", ["只保留一个方向", "列出已有与缺的证据", "今天联系第一个受访者"]],
-        ["补关键证据", ["集中做 5–10 个样本", "优先补能推翻假设的证据", "同步记录过程"]],
-        ["写文本", ["先写清问题与做法", "再补数据与差异", "控制篇幅，不堆背景"]],
+        ["缩小研究范围", ["只保留一个方向", "列出已有与缺的证据", "今天联系第一个受访者"]],
+        ["补关键证据", ["优先核对与核心问题相关的样本", "优先补能推翻假设的证据", "同步记录过程"]],
+        ["撰写初稿", ["先写清问题与做法", "再补数据与差异", "控制篇幅，不堆背景"]],
         ["演练", ["模拟答辩一次", "准备 3 个追问", "核对提交材料"]]
       ];
     } else {
       weights = [1, 1, 1, 1];
       sets = [
-        ["只留一个方向", ["放弃扩题", "确认手头最好的证据", "找一位老师听 3 分钟"]],
-        ["补一个关键证据", ["做一个最小对照或复现", "把数据整理成一张表", "删掉无法核实的说法"]],
-        ["定稿", ["按模板收口", "检查来源与数字", "留出提交缓冲"]],
-        ["赛前", ["背熟 5 分钟版本", "准备最可能被问的 3 个问题", "确认场地与材料"]]
+        ["只留一个方向", ["暂不增加新的研究问题", "确认手头最好的证据", "向老师简述研究问题并听取反馈"]],
+        ["补充关键证据", ["做一个最小对照或复现", "把数据整理成一张表", "删掉无法核实的说法"]],
+        ["定稿", ["按模板检查全文", "检查来源与数字", "预留检查和上传时间"]],
+        ["赛前", ["按答辩时限完整试讲一次", "准备最可能被问的 3 个问题", "确认场地与材料"]]
       ];
     }
     // Reserve one day per stage, then split the remaining days by the suggested weights.
@@ -451,7 +451,7 @@
     }).join("");
     out.innerHTML = '<div class="plan-head"><strong>' + days + "</strong><span>天 · 距 " + esc(dateStr) + " 校赛</span></div>" +
       '<div class="phases">' + phases + "</div>" +
-      (weeks < 4 ? '<div class="warn">不足 4 周，不要再扩题。只保留一个方向、一个关键证据，把文本和答辩做扎实。</div>' : "");
+      (weeks < 4 ? '<div class="warn">距离校赛不足 4 周。建议集中回答一个问题，核对关键证据，留出时间修改全文和演练答辩。</div>' : "");
   }
 
   /* ---------- events ---------- */
