@@ -334,7 +334,7 @@ function createWorkspace(api) {
     if(school){
       const t=themes.find(t=>t[0]===hot.find(x=>x[1])?.[0]);
       el.innerHTML+=block('代表作品与选题练习',`<p>${esc(t?.[4]||'从本校公开调研案例中选择一种可复现的方法。')}</p>${list(subset.sort((a,b)=>Number(/特等|金奖/.test(b.award))-Number(/特等|金奖/.test(a.award))).slice(0,5).map(snapshot))}`);
-      if(school==='上海外国语大学')el.innerHTML+=block('上外参赛入口',link('学校通知公告','https://infadm.shisu.edu.cn/_s107/6353/list2.psp')+' · '+link('婴地制宜团队复盘','https://sirpa.shisu.edu.cn/b0/61/c4505a176225/page.htm')+'<p>可从校园双语导览、国际学生公共服务等场景起步，先比较不同语言版本的信息差异。</p>');
+      if(school==='上海外国语大学')el.innerHTML+=block('上外参赛入口','<a href="#start">第二十届校赛预通知与附件</a> · '+link('学校通知公告','https://infadm.shisu.edu.cn/_s107/6353/list2.psp')+' · '+link('婴地制宜团队复盘','https://sirpa.shisu.edu.cn/b0/61/c4505a176225/page.htm')+'<p>可从校园双语导览、国际学生公共服务等场景起步，先比较不同语言版本的信息差异。</p>');
       el.innerHTML+=link('查找本校历届校赛通知','https://www.bing.com/search?q='+encodeURIComponent(school+' 挑战杯 校赛 报名 校团委 site:edu.cn'));
     }else{
       el.innerHTML+=block('各奖级常见主题',groupBy(subset,x=>x.award).slice(0,8).map(([award])=>{

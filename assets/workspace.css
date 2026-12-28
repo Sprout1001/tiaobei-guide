@@ -252,3 +252,14 @@ html {scroll-behavior:auto}
  .nav {justify-content:center}
  .topics {gap:12px}
 }
+
+.sisu-notice{padding:clamp(16px,3vw,30px);border:1px solid #e6d9c8;border-radius:18px;background:#fffaf2;margin:0 0 24px;line-height:1.75;overflow-wrap:anywhere}
+.sisu-notice h3{font-size:clamp(20px,3vw,26px);line-height:1.4;margin:8px 0}
+.sisu-notice p{margin:8px 0 14px;font-size:15px}
+.sisu-notice small{color:#706357}
+.sisu-notice strong,.sisu-notice a{color:#993923}
+.sisu-notice details{border-top:1px solid #e6d9c8;padding:11px 0}
+.sisu-notice summary{cursor:pointer;font-weight:650}
+.sisu-notice nav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.sisu-notice nav a{background:#f7e9db;padding:9px 12px;border-radius:9px;font-size:14px}
+.sisu-notice a:hover{text-decoration:underline}
