@@ -370,7 +370,7 @@ function createWorkspace(api) {
     const historyList=read('history',[]).map(q=>`<p><a href="?${esc(q)}#search">${esc([...new URLSearchParams(q).values()].join(' · '))}</a></p>`).join('');
     const drafts=read('drafts',[]).map((c,i)=>`<div class="tools">${btn(c.name||c.who||'未命名选题','draft',i)}${btn('删除','deleteDraft',i)}</div>`).join('');
     const n=read('steps',[]).length;
-    $('#mineBody').innerHTML=`<div class="tools"><a href="#card">当前选题卡</a><a href="#compare">案例对比</a><a href="#timeline">备赛计划</a><a href="#community">组队与导师</a><a href="#resources">资源中心</a><a href="#insights">数据洞察</a></div>`+
+    $('#mineBody').innerHTML=`<div class="tools"><a href="#card">当前选题卡</a><a href="#compare">案例对比</a><a href="#timeline">备赛计划</a><a href="#resources">资源中心</a><a href="#insights">数据洞察</a></div>`+
       block('备赛进度 · '+n+'/9',`<progress value="${n}" max="9"></progress><p>最近节点 · ${esc(read('deadline','尚未填写'))}</p><a href="#start">继续参赛指南</a>`)+
       block('保存的选题',drafts||'在选题卡中选择「另存为项目」，可以保存多个版本。')+
       block('我的收藏',list(read('favorites',[]),'removeFavorite'))+
@@ -468,37 +468,8 @@ function createWorkspace(api) {
       $('#accountStatus').textContent=action==='push'?'已加密上传。':'已取回云端进度。';
     }catch(e){status.textContent=e.message;throw e;}
   }
-  function board(){
-    $('#communityBody').innerHTML=`<p>查找同校同学或研究方向相近的导师。公开信息由使用者自行填写，身份与合作条件需自行核实。</p>
-      <div class="fields">${field('wanted','匹配学校或方向','上外、数据分析、英语')}${select('role','希望找到',['所有角色','找队友','想加入团队','寻求导师','愿意指导'])}</div>
-      <div class="tools">${btn('查看招募','browse')}<a href="#mine">管理账户</a><a href="#resources">联系导师模板</a></div>
-      <details class="lesson"><summary>发布或撤回我的招募</summary>
-      <p>需要先在「我的项目」生成账户。每个账户保留一条公开招募，新发布会替换上一条，展示 30 天。请使用可公开的联系渠道。</p>
-      ${select('postRole','身份与需求',['找队友','想加入团队','寻求导师','愿意指导'])}
-      ${field('postText','公开内容','学校、研究方向、可用时间、联系渠道')}
-      <div class="tools">${btn('确认发布内容','post')}${btn('撤回我的招募','remove')}</div></details>
-      <div id="listings" aria-live="polite"></div>`;
-  }
-  async function community(action){
-    const out=$('#listings');
-    if(action!=='browse'){
-      const secret=sessionStorage.getItem('cupKey');
-      if(!secret)throw Error('请先到「我的项目」生成或登录账户。');
-      const key=hex(await digest('account:'+secret));
-      const message=$('#postRole').value+' · '+$('#postText').value.trim();
-      if(action==='post'&&!$('#postText').value.trim())throw Error('请填写公开内容。');
-      if(!confirm(action==='post'?'以下内容将公开展示，确认发布？\\n'+message:'确认撤回自己的招募？'))return;
-      await request(action,{key,message});
-      toast(action==='post'?'已公开发布':'已撤回');
-    }
-    out.textContent='正在查找…';
-    const query=norm($('#wanted').value);
-    const role=selected('role');
-    const posts=await request('browse');
-    const hits=posts.filter(p=>(!role||p.message.startsWith(role))&&[query,canonical(query)].some(q=>norm(p.message).includes(q)));
-    out.innerHTML=hits.map(p=>block(new Date(p.updated).toLocaleDateString('zh-CN'),esc(p.message))).join('')||'<p>当前没有匹配的公开招募。可以调整筛选条件或发布自己的需求。</p>';
-  }
   function showPage(){
+    if(route()==='community')history.replaceState(null,'',location.pathname+'#home');
     let id=route();
     if(!$$('main > section').some(s=>s.id===id))id='home';
     $$('main > section').forEach(s=>s.hidden=s.id!==id);
@@ -516,12 +487,10 @@ function createWorkspace(api) {
   function fail(e){
     const note=/fetch|timeout|network|JSON/i.test(e.message)?'当前网络无法连接协作服务，请稍后重试。':e.message;
     toast(note);
-    if(route()==='community')$('#listings').textContent=note;
   }
   async function action(b){
     const {do:act,value:v}=b.dataset;
     if(['create','logout','copyKey','push','pull'].includes(act))return account(act);
-    if(['browse','post','remove'].includes(act))return community(act);
     if(act==='filter')return search({kind:v==='deep'?'深度案例':'案例笔记'});
     if(act==='school')return search({school:v});
     if(act==='query')return search({...Object.fromEntries(params()),q:v});
@@ -629,11 +598,11 @@ function createWorkspace(api) {
     $('#campusBody').innerHTML=field('college','选择高校或输入简称','上外','上海外国语大学')+btn('查看学校','campus')+'<div id="campusOut"></div>';
     $('#college').setAttribute('list','schools');
     $('#method').insertAdjacentHTML('beforeend',block('地方赛覆盖 · 2022 至 2025','<p>齐表示主体赛或本地选拔全奖级逐项表已收录，含注明拟授奖的公示。部分表示只有部分奖级或高校材料。河南 2025 正式附件仍缺页。</p>'+Object.entries(catalog.coverage).map(([p,row])=>`<details class="lesson"><summary>${p}</summary>${row.map((v,i)=>`<p>${2022+i} · ${esc(v)}</p>`).join('')}</details>`).join('')));
-    guide();resources();configureIdeas();board();
+    guide();resources();configureIdeas();
     $('body').insertAdjacentHTML('beforeend','<nav class="mobile" aria-label="快捷入口"><a href="#home">首页</a><a href="#start">指南</a><a href="#search">案例库</a><a href="#ideas">选题</a><a href="#mine">我的</a></nav>');
     $$('.mobile a').forEach((el,i)=>el.insertAdjacentHTML('afterbegin',icon(['home','book','cases','light','mine'][i])));
     $('#quick').onsubmit=e=>{e.preventDefault();const q=$('#quick input').value.trim();search(schoolAliases[norm(q)]||catalog.schools.includes(q)?{school:canonical(q)}:{q});};
-    $('#home').insertAdjacentHTML('afterend','<div id="homeLinks" class="tools"><a href="#campus">高校专区</a><a href="#insights">数据洞察</a><a href="#resources">模板与经验</a><a href="#community">找队友 / 导师</a><a href="#timeline">排赛程</a></div>');
+    $('#home').insertAdjacentHTML('afterend','<div id="homeLinks" class="tools"><a href="#campus">高校专区</a><a href="#insights">数据洞察</a><a href="#resources">模板与经验</a><a href="#timeline">排赛程</a></div>');
     $$('.mini-card').forEach(card=>{
       const name=card.querySelector('h3').textContent;
       const a=document.createElement('a');a.href='?q='+encodeURIComponent(name.includes('从述说')?'智慧养老重塑':name)+'&open=1#search';a.textContent=name;
