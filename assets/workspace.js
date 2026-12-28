@@ -118,6 +118,8 @@ function createWorkspace(api) {
       state.school=canonical(state.q);
       $('#school').value=state.school;state.q='';$('#q').value='';
     }
+    const options=[state.year,state.award,state.province,state.school,...Object.keys(filters).map(k=>selected(k))].filter(v=>v&&v!=='all');
+    $('#filterToggle').textContent=options.length?'筛选 · '+options.join(' / '):'按年份、奖次、赛区或学校筛选';
     const data={q:state.q,school:state.school,year:state.year,award:state.award,province:state.province};
     for(const k of Object.keys(filters))data[k]=selected(k);
     for(const [k,v] of Object.entries(data))if(v&&v!=='all')query.set(k,v);
@@ -208,14 +210,21 @@ function createWorkspace(api) {
   function nearest(text,items,n=5){
     const s=norm(text).replace(/基于|研究|系统|设计|应用|平台|一种|[\p{P}\p{S}]/gu,'').slice(0,100);
     const q=[...new Set(Array.from(s.slice(1),(_,i)=>s.slice(i,i+2)))];
-    const concepts=themes.filter((t,i)=>tags[i].test(s)).map(t=>[t[0],tags[themes.indexOf(t)]]);
+    const ignore=/^(帮助|大学|学生|问题|如何|能否|一个|进行|校园|哪些|容易|通过|影响|使用|服务|我国|分析|提升|发展|建设|现状|实践|创新|优化|调研|调查|对照|用户|设计|实现|技术|可以|是否|不同|改进|以及|方案|中的|下的|对于|探索|策略|路径|背景)$/;
+    const words=q.filter(w=>!ignore.test(w));
+    const key=s.match(/双语|多语|非遗|养老|无障碍|作业|农产品|传感器|促销|就诊|检索|翻译|人工智能|直播/g)||[];
+    const seenTitles=new Set();
     const matches=[];
     for(const it of items){
       if(active?.title===text&&it.title===text)continue;
-      const common=q.filter(word=>it.title.includes(word));
-      for(const [topic,re] of concepts)if(re.test(it.title)&&!common.includes(topic))common.push(topic);
+      const common=(words.length?words:q).filter(word=>it.title.includes(word));
       if(!common.length)continue;
-      const score=common.length/Math.sqrt(Math.max(10,it.title.length));
+      const anchors=key.filter(w=>it.title.includes(w));
+      if(key.length&&!anchors.length&&common.length<2)continue;
+      const identity=it.school+norm(it.title).replace(/[\p{P}\p{S}]/gu,'').replace(/一一/g,'');
+      if(seenTitles.has(identity))continue;
+      seenTitles.add(identity);
+      const score=(common.length+anchors.length*3+(it.title.includes(s)?8:0))/Math.pow(Math.max(16,it.title.length),0.22);
       if(matches.length===n&&score<=matches[n-1].score)continue;
       matches.push({it,score,common});
       matches.sort((a,b)=>b.score-a.score);
@@ -225,35 +234,39 @@ function createWorkspace(api) {
     return matches.filter(({it})=>{identify(it);if(seen.has(it.id))return false;seen.add(it.id);return true;});
   }
   function relatedLinks(rows){
-    return rows.map(({it,common})=>`<div class="saved"><a href="${esc(sharedUrl(it))}">${esc(it.title)}</a><small>${esc(caption(it))} · 相近作品 ${esc(common.slice(0,5).join(' / '))}</small></div>`).join('')||'<p>库中暂未找到相近题名。可以缩短关键词再试。</p>';
+    return rows.map(({it,common})=>`<div class="saved"><a href="${esc(sharedUrl(it))}">${esc(it.title)}</a><small>${esc(caption(it))} · 标题匹配词 · ${esc(common.slice(0,5).join(' / '))}</small></div>`).join('')||'<p>库中暂未找到相近题名。可以缩短关键词再试。</p>';
   }
   function configureIdeas(){
     const profile=read('profile',{});
     const inputs=[['uni','学校','上海外国语大学'],['grade','年级','大一'],['major','专业','大数据管理与应用'],['interest','研究兴趣','人工智能、国际传播'],['skills','已有技能','Python、英语'],['available','可接触的资源','留学生、校园社团'],['team','团队情况','目前独自准备'],['time','可用时间','三个月']];
-    $('#ideasBody').innerHTML=`<div class="tools"><a href="#similar">查找相似选题</a><a href="#card">写选题卡</a><a href="#timeline">倒安排赛程</a></div><p>专业、研究兴趣和可用资源至少填一项。系统会按关键词推荐三个方向，供你试做和比较。</p><div class="fields">${inputs.map(([k,l,p])=>field(k,l,p,profile[k])).join('')}</div>${btn('推荐三个方向','recommend')}<div id="ideasOut" aria-live="polite"></div>`;
+    $('#ideasBody').innerHTML=`<div class="tools"><a href="#similar">查找相似选题</a><a href="#card">写选题卡</a><a href="#timeline">倒安排赛程</a></div><p>任选一项填写，先看三个可试做的方向。</p><div class="fields">${[3,2,5].map(i=>field(...inputs[i],profile[inputs[i][0]])).join('')}</div><details class="optional"><summary>补充技能、团队和时间等信息（选填）</summary><div class="fields">${[4,6,7,0,1].map(i=>field(...inputs[i],profile[inputs[i][0]])).join('')}</div></details><div class="tools">${btn('推荐三个方向','recommend')}${btn('试用新生示例','example')}</div><div id="ideasOut" aria-live="polite"></div>`;
+    $('#ideasBody').oninput=()=>$('#ideasOut').replaceChildren();
     $('#similarBody').innerHTML=`<p>输入题目或研究问题，查找 2022–2026 年标题中用词或主题相近的作品。结果仅供参考，不能据此判断原创性。</p>${field('ideaTitle','题目或问题','例如：老年人线上就医预约困难')}${btn('查相似作品','check')}<div id="similarOut" aria-live="polite"></div>`;
   }
   let ideas=[];
   async function recommend(){
     const profile=Object.fromEntries($$('#ideasBody input').map(el=>[el.id,el.value.trim()]));
-    if(!profile.interest&&!profile.major&&!profile.available)return toast('请填写专业、兴趣或可用资源之一');
+    if(!profile.interest&&!profile.major&&!profile.available){$('#ideasOut').textContent='请填写研究兴趣、专业或可用资源，也可以点击「试用新生示例」。';return;}
     save('profile',profile);
     const el=$('#ideasOut');
     el.textContent='正在匹配往届作品…';
     const items=await library();
+    if(!el.textContent)return;
     const ranking=themes.map((t,i)=>{
-      const matches=Object.entries(profile).filter(([,v])=>tags[i].test(v));
-      const score=matches.reduce((sum,[k])=>sum+({interest:6,available:5,major:4,skills:3}[k]||1),0);
+      const matches=Object.entries(profile).filter(([k,v])=>['interest','available','major','skills'].includes(k)&&tags[i].test(v));
+      const direct=profile.interest.match(/双语|多语|非遗|养老|无障碍|作业|农产品|传感器|促销|就诊|检索|翻译|人工智能|直播/g)||[];
+      const score=(direct.some(w=>(t[3]+t[5]).includes(w))?15:0)+matches.reduce((sum,[k])=>sum+({interest:6,available:5,major:4,skills:3}[k]||1),0);
       return {t,score,why:matches.map(([,v])=>v)};
     }).sort((a,b)=>b.score-a.score).slice(0,3);
-    ideas=ranking.map(({t})=>({name:t[3],who:t[2],step:t[4],evidence:'准备一份匿名观察记录和一份对照材料',signal:'如果两组材料出现可复查的差异，就扩大样本，否则先核对指标。'}));
-    const starter=/大一|新生|独自|一个人|没有|未组队|一周|两周/.test(profile.grade+profile.team+profile.time);
-    const planHint=starter?'先由一人完成一次观察，再带着记录招募队友。':'可以分工完成访谈与资料核验，周末交换复查。';
-    el.innerHTML=`<p>${esc(profile.uni)} ${esc(profile.grade)} · ${esc(profile.team||'可独立试做')} · 计划周期 ${esc(profile.time||'先试一周')}。${planHint}</p>`+ranking.map(({t,why},i)=>{
+    const tasks=['阅读双语通知，找到截止日期和办理步骤','在线预约社区服务','根据作业反馈选择下一道练习','根据办事问答核实信息出处','根据促销规则计算实付价格','向顾客说明产品规格','听完讲解后复述非遗工序','按指引找到无障碍通道','在不同环境下测量同一对象','查找所需医疗服务的办理流程'];
+    ideas=ranking.map(({t})=>({name:t[3],who:t[2],task:tasks[themes.indexOf(t)],step:t[4]}));
+    const starter=!profile.team||/大一|新生|独自|一个人|没有|未组队|一周|两周/.test(profile.grade+profile.team+profile.time);
+    const planHint=starter?'可以先独立试做一次，记下发现和疑问。':'可以分工完成访谈与资料核验，周末交换复查。';
+    el.innerHTML=`<p> ${esc([profile.uni,profile.grade,profile.team,profile.time||'先试一周'].filter(Boolean).join(' · '))}。${planHint}</p>`+ranking.map(({t,why},i)=>{
       const x=ideas[i];
-      const refs=nearest(t[5]+' '+t[3],items,2);
-      x.precedent=refs.map(({it})=>it.title).join(' / ');
-      return block(x.name,`<p>${esc(why.length?'匹配你的输入 · '+why.join('、'):'其他可尝试的方向')}。研究对象可选${t[2]}。${t[0]==='环境与工程'?'先做对照测试。若能做出原型，可查阅科技发明制作类要求。':'先做一次小规模调查或测试，再根据成果形式选择参赛类别。'}</p><p>本周试做 · ${t[4]}。涉及访谈或观察时，请先征得参与者同意。少数人的反馈不能代表整个群体。</p>${relatedLinks(refs)}${btn('填入选题卡','use',i)}`);
+      const refs=nearest(t[3]+' '+t[5],items,2);
+
+      return block(x.name,`<p>${esc(why.length?'匹配到的偏好 · '+why.join('、'):'拓展练习（未直接匹配偏好）')}。研究对象可选${t[2]}。${t[0]==='环境与工程'?'先做对照测试。若能做出原型，可查阅科技发明制作类要求。':'先做一次小规模调查或测试，再根据成果形式选择参赛类别。'}</p><p>本周试做 · ${t[4]}。涉及访谈或观察时，请先征得参与者同意。少数人的反馈不能代表整个群体。</p><div class="tools">${btn('用这个方向写选题卡','use',i)}</div>${relatedLinks(refs)}`);
     }).join('');
   }
   function fillCard(values){
@@ -345,9 +358,11 @@ function createWorkspace(api) {
     }
   }
   function guide(){
+    const progress=read('steps',[]).length;
+    $('#startSteps').textContent=progress===9?'回顾九步备赛':progress?'继续备赛 '+progress+'/9':'开始九步备赛';
     const done=read('steps',[]);
     const templateByStep=[4,15,5,0,2,7,9,12,17];
-    $('#lessons').innerHTML=block('大挑、小挑与专项赛','<p>大挑主体赛可从社会调查、自然科学论文、科技发明制作入手。团队人数和作品完成时间请查本校当届通知。按上外 2027 年校赛预通知，集体作品含负责人原则上不超过 8 人。</p><p>小挑围绕创业计划展开。先找真实用户试用，记录成本、反馈和交付凭据。查询历届案例时，2024 年按金、银、铜奖筛选，2026 年按特等奖和一至三等奖筛选。</p><p>专项赛先看具体榜题、交付物、知识产权和验收指标，单独记录报名日期。</p>')+'<h2>九步备赛路线</h2><p>勾选后可在「我的项目」继续。</p>'+guideSteps.map(([name,body,task,q],i)=>`<details class="lesson"><summary>${i+1}. ${name} ${done.includes(i)?' · 已完成':''}</summary><p>${body}</p><p>本步任务：${task}</p><div class="tools">${btn('查相关案例','query',q)}<a download href="templates/${templateByStep[i]}.${forms[templateByStep[i]][1].includes('|')?'xlsx':'docx'}">${forms[templateByStep[i]][0]}</a>${btn(done.includes(i)?'重新打开':'完成这一步','step',i)}</div></details>`).join('')+block('看当届通知',link('全国赛事官网','https://www.tiaozhanbei.net/')+' · '+link('2025 大挑组委会通知','https://2025.tiaozhanbei.net/d49/article/676/')+' · '+link('2026 小挑通知','https://gaoxiao.tiaozhanbei.net/d1204/article/49690/')+' · '+link('2027 大挑承办高校','https://www.ecnu.edu.cn/info/1094/73626.htm'));
+    $('#lessons').innerHTML=block('大挑、小挑与专项赛','<p>大挑主体赛可从社会调查、自然科学论文、科技发明制作入手。团队人数和作品完成时间请查本校当届通知。按上外 2027 年校赛预通知，集体作品含负责人原则上不超过 8 人。</p><p>小挑围绕创业计划展开。先找真实用户试用，记录成本、反馈和交付凭据。查询历届案例时，2024 年按金、银、铜奖筛选，2026 年按特等奖和一至三等奖筛选。</p><p>专项赛先看具体榜题、交付物、知识产权和验收指标，单独记录报名日期。</p>')+'<h2>九步备赛路线</h2><p>已完成 '+done.length+' / 9 步。进度会保存在「我的项目」。</p>'+guideSteps.map(([name,body,task,q],i)=>`<details class="lesson"><summary>${i+1}. ${name} ${done.includes(i)?' · 已完成':''}</summary><p>${body}</p><p>本步任务：${task}</p><div class="tools">${btn('查相关案例','query',q)}<a download href="templates/${templateByStep[i]}.${forms[templateByStep[i]][1].includes('|')?'xlsx':'docx'}">${forms[templateByStep[i]][0]}</a>${btn(done.includes(i)?'重新打开':'完成这一步','step',i)}</div></details>`).join('')+block('看当届通知',link('全国赛事官网','https://www.tiaozhanbei.net/')+' · '+link('2025 大挑组委会通知','https://2025.tiaozhanbei.net/d49/article/676/')+' · '+link('2026 小挑通知','https://gaoxiao.tiaozhanbei.net/d1204/article/49690/')+' · '+link('2027 大挑承办高校','https://www.ecnu.edu.cn/info/1094/73626.htm'));
   }
   function resources(){
     $('#resourcesBody').innerHTML=block('获奖者怎么做',link('上外团队如何调研 108 处公共场所','https://sirpa.shisu.edu.cn/b0/61/c4505a176225/page.htm')+'<p>观察设施、记录使用路径，再用问卷与访谈解释问题。</p>'+link('冻极鲜 · 团队专访','https://jdx.gdipu.edu.cn/info/1085/4462.htm')+'<p>从水果保鲜问题起步，首单却来自海鲜企业。试着分别访谈需求提出者和实际付费人。</p><a href="#start">查看赛事通知与备赛路线</a>')+'<h3>18 份可编辑模板</h3><div class="grid2">'+forms.map(([name,body],i)=>{
@@ -371,7 +386,7 @@ function createWorkspace(api) {
     const drafts=read('drafts',[]).map((c,i)=>`<div class="tools">${btn(c.name||c.who||'未命名选题','draft',i)}${btn('删除','deleteDraft',i)}</div>`).join('');
     const n=read('steps',[]).length;
     $('#mineBody').innerHTML=`<div class="tools"><a href="#card">当前选题卡</a><a href="#compare">案例对比</a><a href="#timeline">备赛计划</a><a href="#resources">资源中心</a><a href="#insights">数据洞察</a></div>`+
-      block('备赛进度 · '+n+'/9',`<progress value="${n}" max="9"></progress><p>校赛日期 · ${esc(read('deadline','尚未填写'))}</p><a href="#start">继续查看备赛步骤</a>`)+
+      block('备赛进度 · '+n+'/9',`<progress value="${n}" max="9"></progress><p>计划截止日期 · ${esc(read('deadline','尚未填写'))}</p>${btn(n===9?'回顾备赛步骤':'继续下一步','resume')}`)+
       block('保存的选题',drafts||'在选题卡中选择「另存为项目」，可以保存多个版本。')+
       block('我的收藏',list(read('favorites',[]),'removeFavorite'))+
       block('最近检索',historyList+btn('清除历史','clearHistory'))+accountPanel();
@@ -468,6 +483,15 @@ function createWorkspace(api) {
       $('#accountStatus').textContent=action==='push'?'已加密上传。':'已取回云端进度。';
     }catch(e){status.textContent=e.message;throw e;}
   }
+  function reveal(node){
+    if(node&&node.getClientRects().length)node.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  function resumeStep(index){
+    const lessons=$$('#lessons .lesson');
+    const i=index??guideSteps.findIndex((_,k)=>!read('steps',[]).includes(k));
+    const next=lessons[i];
+    if(next){next.open=true;reveal(next);}else reveal($('#lessons h2'));
+  }
   function showPage(){
     if(route()==='community')history.replaceState(null,'',location.pathname+'#home');
     let id=route();
@@ -495,10 +519,11 @@ function createWorkspace(api) {
     if(act==='school')return search({school:v});
     if(act==='query')return search({...Object.fromEntries(params()),q:v});
     if(act==='template')return copy(forms[v][1].replaceAll('|','\\t'));
+    if(act==='resume'){location.hash='start';setTimeout(()=>resumeStep(),120);return;}
     if(act==='step'){
       const done=new Set(read('steps',[]));
       if(done.has(+v))done.delete(+v);else done.add(+v);
-      save('steps',[...done]);guide();return;
+      save('steps',[...done]);guide();resumeStep(done.has(+v)?undefined:+v);return;
     }
     if(act==='share'){
       await copy(sharedUrl(active));
@@ -528,8 +553,8 @@ function createWorkspace(api) {
     if(act==='cite'){
       $('#drawer').close();
       const c=readCard();
-      c.precedent=[c.precedent,active.title+'（'+caption(active)+'）'].filter(Boolean).join(' / ');
-      fillCard(c);return;
+      if(!c.precedent.includes(active.title))c.precedent=[c.precedent,active.title+'（'+caption(active)+'）'].filter(Boolean).join(' / ');
+      fillCard(c);requestAnimationFrame(()=>reveal($('#cardForm [name=precedent]')));return;
     }
     if(act==='related'||act==='checkCard'){
       $('#drawer').close();location.hash='similar';
@@ -542,6 +567,12 @@ function createWorkspace(api) {
       const results=nearest(text,await library(),10);
       const topic=traits({title:text}).topic;
       $('#similarOut').innerHTML=block('下一步验证',esc(topic?.[4]||'选择最接近的两项，分别改变研究对象和评价指标，再做一次对照。')+btn('带题目写选题卡','takeTitle'))+relatedLinks(results);return;
+    }
+    if(act==='example'){
+      if($$('#ideasBody input').some(x=>x.value.trim())&&!confirm('示例会替换当前的选题偏好，继续吗？'))return;
+      $$('#ideasBody input').forEach(x=>x.value='');
+      $('#interest').value='校园双语通知';$('#major').value='大数据管理与应用';$('#available').value='公开的中英文通知';
+      return recommend();
     }
     if(act==='recommend')return recommend();
     if(act==='use'||act==='draft'){
@@ -589,9 +620,26 @@ function createWorkspace(api) {
     $('#shareSearch').onclick=()=>copy(location.href);
     $('#resetSearch').onclick=()=>{$('#hints').innerHTML='';search();};
     $('#saveProject').onclick=saveDraft;
-    $('#review').onclick=review;
+    $('#cardForm').addEventListener('input',e=>{if(e.target.matches('textarea')){e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+4+'px';}});
+    $('#review').onclick=()=>{review();reveal($('#feedback'));};
+    $('#cardForm').addEventListener('input',e=>{if(e.target.name)$('#feedback').replaceChildren();});
+    $('#cardForm').addEventListener('reset',e=>{if(!e.defaultPrevented)$('#feedback').replaceChildren();});
+    const day=$('#raceDate');
+    const now=new Date();day.min=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+    $('#sisuPlan').hidden=day.min>'2027-03-01';
+    $('#sisuPlan').onclick=()=>{day.value='2027-03-01';$('#planBtn').click();};
+    const toggle=$('#filterToggle');
+    toggle.onclick=()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));$('#filterWrap').classList.toggle('expanded',open);};
+    $('#startSteps').onclick=()=>resumeStep();
+    $('#jumpNotice').onclick=()=>{$('#noticeBody').open=true;reveal($('.sisu-notice'));};
+    $('#mobileAward').onchange=e=>$$('#awardChips button').find(x=>x.dataset.award===e.target.value)?.click();
+    const syncAward=()=>$('#mobileAward').value=$('#awardChips .on')?.dataset.award||'all';
+    new MutationObserver(syncAward).observe($('#awardChips'),{subtree:true,attributes:true,attributeFilter:['class']});syncAward();
     $('#pngCard').onclick=()=>poster(readCard().name||'我的选题卡',$$('#topicPreview dl div').map(row=>row.innerText.replaceAll('\n',' · ')));
-    $('#planBtn').addEventListener('click',()=>save('deadline',$('#raceDate').value));
+    $('#planBtn').addEventListener('click',()=>{
+      const day=$('#raceDate');if(day.value&&day.validity.valid)save('deadline',day.value);
+      if(day.value&&day.validity.valid)reveal($('#sisuHint').hidden?$('#planOut'):$('#sisuHint'));
+    });
     if(read('deadline','')){$('#raceDate').value=read('deadline','');plan($('#raceDate').value);}
     $('#card').insertAdjacentHTML('afterbegin','<div class="tools"><a href="#ideas">选题推荐</a><a href="#similar">查找相似选题</a><a href="#mine">我的项目</a></div>');
     $('#insightsBody').innerHTML=`<div class="fields">${field('trend','趋势关键词','如：人工智能','人工智能')}<label>统计范围<select id="zone"><option value="">全部赛事</option>${$('#province').innerHTML.replace(/<option value="">[^<]+<\/option>/,'')}</select></label></div>${btn('更新统计','charts')} <a href="#method">收录与来源</a><div id="charts"></div>`;
@@ -614,7 +662,10 @@ function createWorkspace(api) {
       if(!b)return;
       if(b.dataset.filter){b.dataset.do='filter';b.dataset.value=b.dataset.filter;}
       b.disabled=true;
-      try{await action(b);}catch(error){fail(error);}finally{b.disabled=false;}
+      try{await action(b);
+        const target={recommend:'#ideasOut',example:'#ideasOut',check:'#similarOut',ai:'#aiOut',answer:'#answerOut'}[b.dataset.do];
+        if(target&&$(target)?.textContent)reveal($(target));
+      }catch(error){fail(error);}finally{b.disabled=false;}
     });
     window.addEventListener('hashchange',()=>{
       if($('#drawer').open)$('#drawer').close();

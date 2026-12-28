@@ -218,7 +218,7 @@
 
     if (!n) {
       box.innerHTML = retry + '<div class="empty"><b>没有找到</b>试试减少筛选条件，或换用研究对象、场景等关键词。本站收录范围有限。' +
-        '<div class="suggest">' + ["配送员", "非遗", "养老", "声纹", "自闭症", "盐碱地"].map(function (s) {
+        '<div class="suggest">' + ["上外", "双语", "养老", "人工智能", "非遗", "乡村振兴"].map(function (s) {
           return '<button type="button" data-suggest="' + s + '">' + s + "</button>";
         }).join("") + "</div></div>";
       $("#more").hidden = true;
@@ -253,8 +253,8 @@
 
   function renderIdle() {
     $("#scope").textContent = $("#scope").dataset.summary;
-    $("#results").innerHTML = '<div class="empty"><b>从一个词开始</b>搜对象（配送员）、场景（养老）或方法（声纹）。' +
-      '<div class="suggest">' + ["配送员", "非遗", "养老", "声纹", "自闭症", "盐碱地"].map(function (s) {
+    $("#results").innerHTML = '<div class="empty"><b>从一个词开始</b>试试研究对象、场景或学校简称，也可以直接点下面的关键词。' +
+      '<div class="suggest">' + ["上外", "双语", "养老", "人工智能", "非遗", "乡村振兴"].map(function (s) {
         return '<button type="button" data-suggest="' + s + '">' + s + "</button>";
       }).join("") + "</div></div>";
     $("#more").hidden = true;
@@ -383,13 +383,14 @@
   function fmt(d) { return (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
   function addDays(base, n) { var d = new Date(base); d.setDate(d.getDate() + n); return d; }
   function plan(dateStr) {
+    $('#sisuHint').hidden=dateStr!=='2027-03-01';
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var race = new Date(dateStr + "T00:00:00");
     var days = Math.round((race - today) / 86400000);
-    var weeks = Math.max(0, Math.ceil(days / 7));
+    var weeks = Math.max(0, Math.floor(days / 7));
     var out = $("#planOut");
     if (!Number.isFinite(days)) {
-      out.innerHTML = '<div class="warn">请选择有效的校赛日期。</div>';
+      out.innerHTML = '<div class="warn">请选择有效的截止日期。</div>';
       return;
     }
     if (days < 0) {
@@ -397,8 +398,8 @@
       return;
     }
     if (days < 7) {
-      out.innerHTML = '<div class="plan-head"><strong>' + days + '</strong><span>天 · 距 ' + esc(dateStr) + ' 校赛</span></div>' +
-        '<div class="warn">赛前清单：按通知规定的时长演练，准备回答 3 个可能被问到的问题，核对材料提交时间和回执。</div>';
+      out.innerHTML = '<div class="plan-head"><strong>' + days + '</strong><span>天 · 截止日期 ' + esc(dateStr) + '</span></div>' +
+        '<div class="warn">赛前清单：核对文件版本和提交时间，保留回执。如需答辩，按通知规定的时长演练。</div>';
       return;
     }
     var sets, weights;
@@ -449,9 +450,9 @@
       return '<div class="phase"><time>' + fmt(d1) + " – " + fmt(d2) + "</time><h4>" + stage[0] + "</h4><ul>" +
         stage[1].map(function (action) { return "<li>" + action + "</li>"; }).join("") + "</ul></div>";
     }).join("");
-    out.innerHTML = '<div class="plan-head"><strong>' + days + "</strong><span>天 · 距 " + esc(dateStr) + " 校赛</span></div>" +
+    out.innerHTML = '<div class="plan-head"><strong>' + days + "</strong><span>天 · 截止日期 " + esc(dateStr) + "</span></div>" +
       '<div class="phases">' + phases + "</div>" +
-      (weeks < 4 ? '<div class="warn">距离校赛不足 4 周。建议集中回答一个问题，核对关键证据，留出时间修改全文和演练答辩。</div>' : "");
+      (weeks < 4 ? '<div class="warn">距离截止日期不足 4 周。建议集中回答一个问题，核对关键证据，留出时间修改全文和演练答辩。</div>' : "");
   }
 
   /* ---------- events ---------- */
@@ -545,7 +546,7 @@
 
     $("#planBtn").addEventListener("click", function () {
       var v = $("#raceDate").value;
-      if (!v) { toast("先选一个校赛日期"); return; }
+      if (!v) { toast("请先选择截止日期"); return; }
       plan(v);
     });
 
@@ -578,6 +579,7 @@
   bind();
   loadCard();
   renderCard();
+  renderIdle();
   desk.start();
   var params = new URLSearchParams(location.search);
   var date = params.get("date");

@@ -10,7 +10,7 @@
 <meta property="og:title" content="挑杯指南｜挑战杯入门、选题与获奖案例查询">
 <meta property="og:description" content="查阅 2022–2026 年的作品名单和 299 个深度案例，确定研究问题，填写选题卡，安排备赛进度。">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="assets/workspace.css?v=sisu20">
+<link rel="stylesheet" href="assets/workspace.css?v=fresh9">
 <meta property="og:image" content="https://sprout1001.github.io/tiaobei-guide/assets/share.png?v=guide4">
 </head>
 <body>
@@ -47,7 +47,7 @@
     <div class="launch">
       <a href="#start"><span data-icon="book"></span><span><b>新生参赛指南</b><small>九步了解选题、报名和答辩</small></span></a>
       <a href="#ideas"><span data-icon="light"></span><span><b>帮我确定选题</b><small>结合专业、兴趣和已有资源</small></span></a>
-      <a href="#timeline"><span data-icon="date"></span><span><b>安排备赛计划</b><small>根据校赛日期安排各阶段任务</small></span></a>
+      <a href="#timeline"><span data-icon="date"></span><span><b>安排备赛计划</b><small>根据截止日期安排各阶段任务</small></span></a>
     </div>
     <div class="featured">
       <header><h2>精选获奖作品</h2><a href="#search">浏览案例库</a></header>
@@ -82,11 +82,12 @@
         <p>先确认学校举办的是大挑还是小挑，再查报名截止时间和材料要求。</p>
       </div>
     </div>
+    <div class="tools fresh"><button type="button" id="startSteps">开始九步备赛</button><a href="#ideas">找选题</a><button type="button" id="jumpNotice">上外通知与附件</button></div>
     <article class="sisu-notice" aria-label="上外校赛预通知">
-      <small>上海外国语大学 · 国际工商管理学院团委　2026 年 12 月 28 日</small>
-      <h3>第二十届“挑战杯”上外选拔赛预通知（大挑）</h3>
-      <p><strong>管院提交截止时间　2027 年 3 月 1 日（周一）12:00</strong></p>
-      <p>请向项目负责人所在学院提交材料。负责人是管院学生的，请将材料发送至 <a href="mailto:sbmshsj@163.com">sbmshsj@163.com</a>。其他学院的截止时间和收件邮箱以本院通知为准。</p>
+      <small>上海外国语大学 · 国际工商管理学院团委<br>2026 年 12 月 28 日</small>
+      <h3>上外第二十届大挑选拔赛预通知</h3>
+      <p><strong>管院截止时间　2027 年 3 月 1 日 12:00</strong></p>
+      <details id="noticeBody"><summary>查看报名条件、提交方式和 4 份附件</summary><p>请向项目负责人所在学院提交材料。负责人是管院学生的，请将材料发送至 <a href="mailto:sbmshsj@163.com">sbmshsj@163.com</a>。其他学院的截止时间和收件邮箱以本院通知为准。</p>
       <details><summary>谁能报名？先核对学籍、组队和作品时间</summary>
       <p>2027 年 6 月 1 日前正式注册的全日制非成人教育在校本科生、硕士生（不含在职研究生）可申报。硕博连读或直博生在该日前未通过博士资格考试可按硕士申报。本硕博连读前四年按本科、随后两年按硕士，此后不可申报。</p>
       <p>每人只能申报或参与一件作品。每件作品须有 1–3 名指导教师，按顺序填写姓名。可跨学院、跨专业，跨校须事先约定由上外申报。成员调整须经学院审核批准，再向创新创业与实践教育学院书面申请。</p>
@@ -106,7 +107,7 @@
       <p>管院要求每个项目单独建一个文件夹。邮件主题和文件夹名称统一写成 <b>【国际工商管理学院】-项目名称</b>，把“项目名称”替换为实际题目。咨询地点为松江校区第二教学楼 209 室。</p>
       <p>学院审核后，暂定 2027 年 3 月中旬通讯初评，3–4 月安排训练营和决赛答辩。校赛设一、二、三等奖，择优推荐市赛。具体安排另行通知。</p></details>
       <nav aria-label="上外校赛附件"><a download="附件1-社科参赛指引.docx" href="templates/sisu20/1.docx">① 社科指引</a><a download="附件2-论文与报告格式.docx" href="templates/sisu20/2.docx">② 格式样例</a><a download="附件3-项目汇总表.xlsx" href="templates/sisu20/3.xlsx">③ 汇总表 XLSX</a><a download="附件4-作品申报书.docx" href="templates/sisu20/4.docx">④ 申报书 DOCX</a></nav>
-      <small>预通知参照第十九届规则，最终以第二十届章程为准。<a href="https://mp.weixin.qq.com/s/TohH9JNmes9SpEjrd_veOA" target="_blank" rel="noopener noreferrer">查看公众号文章 ↗</a></small>
+      <small>预通知参照第十九届规则，最终以第二十届章程为准。<a href="https://mp.weixin.qq.com/s/TohH9JNmes9SpEjrd_veOA" target="_blank" rel="noopener noreferrer">查看公众号文章 ↗</a></small></details>
     </article>
 
     <div class="intro-grid">
@@ -129,7 +130,7 @@
     </div>
     <div id="lessons"></div><div class="intro-actions">
       <a class="btn primary" href="#card">写第一张选题卡</a>
-      <a class="btn ghost" href="#timeline">按校赛日期排进度</a>
+      <a class="btn ghost" href="#timeline">安排备赛进度</a>
     </div>
   </section>
 
@@ -149,7 +150,7 @@
         <input id="q" list="suggestions" name="q" aria-label="检索作品关键词" type="search" placeholder="搜索作品、研究对象或方法" autocomplete="off">
         <button id="searchBtn" class="btn primary">检索</button>
       </div>
-      <div class="filters">
+      <button type="button" id="filterToggle" aria-expanded="false" aria-controls="filterWrap">按年份、奖次、赛区或学校筛选</button><div id="filterWrap"><div class="filters">
         <div class="chip-group" id="yearChips" role="group" aria-label="按年份筛选">
           <button type="button" class="chip on" aria-pressed="true" data-year="all">全部年份</button>
           <button type="button" class="chip" aria-pressed="false" data-year="2026">2026</button>
@@ -158,7 +159,7 @@
           <button type="button" class="chip" aria-pressed="false" data-year="2023">2023</button>
           <button type="button" class="chip" aria-pressed="false" data-year="2022">2022</button>
         </div>
-        <div class="chip-group" id="awardChips" role="group" aria-label="按奖次筛选">
+        <select id="mobileAward" aria-label="按奖次筛选"><option value="all">全部奖次</option><option value="特等奖">特等奖</option><option value="一等奖">一等奖</option><option value="二等奖">二等奖</option><option value="三等奖">三等奖</option><option value="优秀奖">优秀奖</option><option value="优异奖">优异奖</option><option value="优胜奖">优胜奖</option><option value="金奖">金奖</option><option value="银奖">银奖</option><option value="铜奖">铜奖</option></select><div class="chip-group" id="awardChips" role="group" aria-label="按奖次筛选">
           <button type="button" class="chip on" aria-pressed="true" data-award="all">全部奖次</button>
           <button type="button" class="chip" aria-pressed="false" data-award="特等奖">特等奖</button>
           <button type="button" class="chip" aria-pressed="false" data-award="一等奖">一等奖</button>
@@ -210,7 +211,7 @@
         <input id="school" list="schools" name="school" aria-label="按学校筛选" class="school-input" type="search" placeholder="按学校筛（可选）" autocomplete="off">
       </div>
       <details id="moreFilters"><summary>更多筛选 · 赛事、类别、资源和方法</summary><div id="extra" class="fields"></div></details>
-      <datalist id="schools"></datalist><datalist id="suggestions"></datalist>
+      </div><datalist id="schools"></datalist><datalist id="suggestions"></datalist>
       <div class="tools"><button id="resetSearch">清空筛选</button><button id="shareSearch">复制检索链接</button><a href="#method">收录说明</a></div>
       <div id="coverage"></div><p class="scope" id="scope" role="status" data-summary="可查 2022–2026 年 93,253 条名单记录、299 个深度案例和 117 条案例笔记。上海市赛收录 402 条高校公开记录。">可查 2022–2026 年 93,253 条名单记录、299 个深度案例和 117 条案例笔记。上海市赛收录 402 条高校公开记录。</p>
       <details class="province-sources">
@@ -318,14 +319,14 @@
 
     <div class="card-layout">
       <form class="card-form" id="cardForm" autocomplete="off">
-        <label>暂定题目<input name="name" placeholder="例如：初中数学教师如何确定作业讲评重点"></label>
-        <label>对象<span>谁，在什么场景里</span><input name="who" placeholder="例如：初二数学老师，每周两次作业讲评"></label>
-        <label>任务<span>研究对象经常要做什么</span><input name="task" placeholder="例如：讲评前找出最常见的三类错误"></label>
-        <label>证据<span>你能拿到什么原始材料</span><input name="evidence" placeholder="例如：经授权并隐去姓名的两次作业记录"></label>
-        <label>相近案例<span>哪件往届作品与你的选题最接近</span><input name="precedent" placeholder="填写作品名称和年份，可从案例详情引用"></label>
-        <label>关键差异<span>你的对象、方法或证据有什么不同</span><input name="difference" placeholder="例如：关注教师如何选择讲评重点，而非批改速度"></label>
-        <label>本周第一步<span>这周能完成哪一步</span><input name="step" placeholder="例如：征得老师同意后，试着给两次作业中的错误分类"></label>
-        <label>继续条件<span>根据什么结果决定继续或调整方向</span><input name="signal" placeholder="例如：若两次作业中反复出现同类错误，再扩大观察范围"></label>
+        <label>暂定题目<textarea rows="2" name="name" placeholder="例如：初中数学教师如何确定作业讲评重点"></textarea></label>
+        <label>对象<span>谁，在什么场景里</span><textarea rows="2" name="who" placeholder="例如：初二数学老师，每周两次作业讲评"></textarea></label>
+        <label>任务<span>研究对象经常要做什么</span><textarea rows="2" name="task" placeholder="例如：讲评前找出最常见的三类错误"></textarea></label>
+        <label>证据<span>你能拿到什么原始材料</span><textarea rows="2" name="evidence" placeholder="例如：经授权并隐去姓名的两次作业记录"></textarea></label>
+        <label>相近案例<span>哪件往届作品与你的选题最接近</span><textarea rows="2" name="precedent" placeholder="填写作品名称和年份，可从案例详情引用"></textarea></label>
+        <label>关键差异<span>你的对象、方法或证据有什么不同</span><textarea rows="2" name="difference" placeholder="例如：关注教师如何选择讲评重点，而非批改速度"></textarea></label>
+        <label>本周第一步<span>这周能完成哪一步</span><textarea rows="2" name="step" placeholder="例如：征得老师同意后，试着给两次作业中的错误分类"></textarea></label>
+        <label>继续条件<span>根据什么结果决定继续或调整方向</span><textarea rows="2" name="signal" placeholder="例如：若两次作业中反复出现同类错误，再扩大观察范围"></textarea></label>
         <div class="form-actions">
           <button type="button" class="btn primary" id="copyCard">复制 Markdown</button>
           <button type="button" class="btn ghost" id="downloadCard">下载 .md</button>
@@ -370,20 +371,21 @@
     <div class="section-head">
       <span class="num">04</span>
       <div>
-        <h2>按校赛日期安排备赛计划</h2>
-        <p>选择校赛日期，查看从今天到比赛当天的备赛安排。请以学校正式通知为准，另行核对学院收件时间。</p>
+        <h2>安排备赛计划</h2>
+        <p>建议先按学院收件日期准备材料。提交后，可改用答辩日期安排演练。</p>
       </div>
     </div>
 
     <div class="timeline-panel">
       <div class="timeline-input">
-        <label for="raceDate">本校校赛日期<input id="raceDate" type="date"></label>
+        <label for="raceDate">计划截止日期<input id="raceDate" type="date"></label>
         <button id="planBtn" class="btn primary">生成备赛计划</button>
         <p class="hint">本届日期还没公布？可以先参考上届时间试排，等通知发布后再更新。</p>
       </div>
-      <div id="planOut" class="plan-out" aria-live="polite">
+      <div class="tools"><button type="button" id="sisuPlan">按上外管院收件日安排 · 2027/3/1</button></div>
+      <p id="sisuHint" hidden>上外管院项目须在 3 月 1 日中午 12:00 前提交。请提前发送邮件并核对附件。</p><div id="planOut" class="plan-out" aria-live="polite">
         <div class="plan-empty">
-          <p>生成计划后可查看剩余天数。距离校赛不足 7 天时，只显示赛前清单。</p>
+          <p>生成计划后可查看剩余天数。距离截止日期不足 7 天时，只显示赛前清单。</p>
         </div>
       </div>
     </div>
@@ -455,8 +457,8 @@
 <script src="data/cases.js"></script>
 <script src="data/notes.js"></script>
 <script src="data/catalog.js?v=guide4"></script>
-<script src="assets/content.js?v=copy8"></script>
-<script src="assets/workspace.js?v=copy8"></script>
-<script src="assets/app.js?v=copy8"></script>
+<script src="assets/content.js?v=fresh9"></script>
+<script src="assets/workspace.js?v=fresh9"></script>
+<script src="assets/app.js?v=fresh9"></script>
 </body>
 </html>

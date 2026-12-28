@@ -263,3 +263,49 @@ html {scroll-behavior:auto}
 .sisu-notice nav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
 .sisu-notice nav a{background:#f7e9db;padding:9px 12px;border-radius:9px;font-size:14px}
 .sisu-notice a:hover{text-decoration:underline}
+
+#startSteps,#ideasBody button[data-do=recommend],#ideasOut button[data-do=use]{background:#142f48;color:white;border-color:#142f48}
+.fresh{margin-bottom:18px;gap:7px}
+.optional{margin:12px 0;padding:12px 0;border-block:1px solid #dedbd0}
+.optional summary{cursor:pointer;color:#405970}
+.optional .fields{margin-top:12px}
+#ideasOut,#similarOut,#feedback,#answerOut,#aiOut,#lessons .lesson,#lessons h2,.sisu-notice,#planOut,#sisuHint,#cardForm textarea{scroll-margin-top:90px}
+#cardForm textarea{display:block;box-sizing:border-box;width:100%;background:#fffefa;border:1px solid #d6d5cb;border-radius:10px;padding:10px 12px;font:400 16px/1.55 system-ui;color:#142f48;resize:vertical;min-height:74px;field-sizing:content;margin-top:7px}
+#cardForm textarea:focus{outline:2px solid #426686}
+#cardForm textarea::placeholder{color:#6a7682}
+#sisuHint{color:#953920}
+#mobileAward{display:none}
+@media(max-width:760px){
+#awardChips{display:none}
+#mobileAward{display:block;width:100%;min-height:44px}
+#start .fresh{display:flex;flex-wrap:wrap;gap:5px}
+#start .fresh>*{padding:9px 8px;font-size:13px}
+.sisu-notice h3{font-size:19px}
+.sisu-notice small{font-size:12px}
+#noticeBody>summary{font-size:14px}
+#ideasBody .fields{gap:10px;padding:12px}
+#ideasBody input{min-height:44px;padding:9px;font-size:16px}
+main{padding-bottom:95px}
+}
+
+#filterToggle{display:none}
+#start .fresh button,#ideasBody>.tools button,#sisuPlan,#filterToggle,#mobileAward{border:1px solid #d5d9da;border-radius:10px;background:#fff;color:#16324a;min-height:44px;padding:9px 12px;cursor:pointer;font:inherit;font-size:14px}
+#start .fresh #startSteps,#ideasBody>.tools [data-do=recommend]{background:#142f48;color:white;border-color:#142f48}
+#ideasBody>.tools{align-items:center}
+#ideasBody>.tools button{margin:0}
+#start .fresh>*{text-align:center}
+#start .fresh button:hover,#sisuPlan:hover,#filterToggle:hover{border-color:#9b4026}
+@media(max-width:760px){
+#filterToggle{display:flex;text-align:left;justify-content:space-between;width:100%;margin-top:10px;overflow-wrap:anywhere}
+#filterToggle:after{content:'＋';margin-left:5px}
+#filterToggle[aria-expanded=true]:after{content:'−'}
+#filterWrap:not(.expanded){display:none}
+#start .fresh button{padding:9px 8px;font-size:13px}
+#mobileAward{font-size:16px}
+}
+
+@media(max-width:760px){
+#scope{scroll-margin-top:80px}
+#results .empty{padding:18px 12px}
+#results .suggest button{min-height:42px}
+}
